@@ -118,7 +118,7 @@ def vector_poster(prompt):
            f'{art}<rect x="0" y="455" width="1024" height="185" fill="{bg}" opacity=".94"/>'
            f'<text x="55" y="530" fill="white" font-family="sans-serif" font-weight="bold" font-size="36">{title}</text>'
            f'<text x="55" y="578" fill="{accent}" font-family="sans-serif" font-size="20">{subtitle}</text></svg>')
-    return save_asset("Gemini-Poster.svg", "image/svg+xml", svg.encode())
+    return save_asset("Zivra-Poster.svg", "image/svg+xml", svg.encode())
 
 
 @app.get("/asset/<aid>")
@@ -159,7 +159,7 @@ def create_image():
                     if mime not in ("image/png", "image/jpeg", "image/webp"):
                         continue
                     suffix = {"image/png":".png", "image/jpeg":".jpg", "image/webp":".webp"}[mime]
-                    return save_asset("Gemini-Image" + suffix, mime, base64.b64decode(item["data"]))
+                    return save_asset("Zivra-Image" + suffix, mime, base64.b64decode(item["data"]))
         return jsonify(error="Gemini returned no image."), 502
     except HTTPError as error:
         return jsonify(error=f"Image API HTTP {error.code}. Check model access and quota."), 502
@@ -224,7 +224,7 @@ def create_ppt():
         out = io.BytesIO()
         prs.save(out)
         out.seek(0)
-        return save_asset("Gemini-Presentation.pptx",
+        return save_asset("Zivra-Presentation.pptx",
                           "application/vnd.openxmlformats-officedocument.presentationml.presentation", out.getvalue())
     except HTTPError as error:
         return jsonify(error=f"Presentation API HTTP {error.code}. Check model access and quota."), 502

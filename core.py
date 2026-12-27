@@ -4,7 +4,7 @@ HTML = r"""
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gemini Workspace</title>
+<title>Zivra AI</title>
 <style>
 :root{color-scheme:dark;--bg:#0c1223;--panel:#141d31;--card:#1b263d;--line:#30405d;--text:#eef2ff;--muted:#a7b5d0;--accent:#a698ff;--hover:#273550;--grad:linear-gradient(135deg,#7563e9,#467de0)}
 html[data-theme=light]{color-scheme:light;--bg:#f2f5fc;--panel:#e7edf8;--card:#fff;--line:#ced8e8;--text:#202b42;--muted:#52627b;--accent:#5443bb;--hover:#dbe4f5}
@@ -199,7 +199,7 @@ textarea::placeholder { color: var(--muted); }
 <body>
 <section id="auth">
 <div class="auth-card">
-<div class="mark">✦</div><h1>Gemini Workspace</h1><p class="muted">Your personal AI workspace</p>
+<div class="mark">Z✦</div><h1>Zivra AI</h1><p class="muted">Your personal AI workspace</p>
 <form id="authForm">
 <input id="username" placeholder="Username" autocomplete="username" minlength="3" maxlength="50" required>
 <input id="password" type="password" placeholder="Password" autocomplete="current-password" minlength="8" maxlength="128" required>
@@ -209,7 +209,7 @@ textarea::placeholder { color: var(--muted); }
 <section id="app" hidden>
 <button id="sideBackdrop" aria-label="Close sidebar"></button>
 <aside id="side">
-<div class="brand"><span class="mark">✦</span> Gemini Workspace</div>
+<div class="brand"><span class="mark">Z✦</span> Zivra AI</div>
 <button id="newChat" class="primary">＋ New chat</button>
 <input id="search" placeholder="Search chats" aria-label="Search chats">
 <div class="muted">CHAT HISTORY</div><div id="threads"></div>
@@ -219,7 +219,7 @@ textarea::placeholder { color: var(--muted); }
 </aside>
 <main>
 <header><button id="menu" aria-label="Toggle sidebar">☰</button><div class="header-title"><strong>AI Assistant</strong><small>PERSONAL WORKSPACE</small></div>
-<span class="badge">✦ Gemini</span><button id="creativeTools" title="Creative tools">✦ Studio</button><button id="theme" title="Toggle light and dark mode">☀ / ☾</button></header>
+<span class="badge">✦ AI</span><button id="creativeTools" title="Creative tools">✦ Studio</button><button id="theme" title="Toggle light and dark mode">☀ / ☾</button></header>
 <div id="scroll"><div id="messages"></div></div>
 <div class="compose-area"><form id="chatForm" class="composer">
 <div id="preview"></div>
@@ -317,8 +317,8 @@ $("newChat").onclick=newChat;$("search").oninput=renderThreads;
 function welcome(){
  const root=$("messages");root.replaceChildren();
  const box=document.createElement("div");box.id="welcome";
- const mark=document.createElement("div");mark.className="mark";mark.textContent="✦";
- const eyebrow=document.createElement("div");eyebrow.className="eyebrow";eyebrow.textContent="Gemini Workspace";
+ const mark=document.createElement("div");mark.className="mark";mark.textContent="Z✦";
+ const eyebrow=document.createElement("div");eyebrow.className="eyebrow";eyebrow.textContent="Zivra AI";
  const h=document.createElement("h1");h.textContent="How can I help you?";
  const p=document.createElement("p");p.textContent="Ask in Tamil, Tanglish or English.";
  const cards=document.createElement("div");cards.className="suggestions";
@@ -372,8 +372,8 @@ function speak(text){if(!("speechSynthesis" in window)){notify("Voice output una
 function addMessage(role,content,filesInfo=[],id=null,last=false){
  if($("welcome"))$("welcome").remove();
  const row=document.createElement("div");row.className="message "+role;
- const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="assistant"?"✦":"U";
- const body=document.createElement("div");body.className="body";const label=document.createElement("div");label.className="label";label.textContent=role==="assistant"?"Gemini":"You";
+ const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="assistant"?"Z":"U";
+ const body=document.createElement("div");body.className="body";const label=document.createElement("div");label.className="label";label.textContent=role==="assistant"?"Zivra AI":"You";
  const contentEl=document.createElement("div");contentEl.className="rich";rich(contentEl,content);body.append(label,contentEl);
  for(const f of filesInfo){const tag=document.createElement("span");tag.className="filetag";tag.textContent="📎 "+f.name;body.append(tag)}
  if(id!==null){

@@ -1,4 +1,4 @@
-# Gemini Workspace — free database edition
+# Zivra AI — free database edition
 
 Creative Studio includes PowerPoint generation, vector posters and a local music player.
 Vector posters use the text model to choose a simple design. They are SVG illustrations.
