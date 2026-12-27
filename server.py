@@ -4,7 +4,13 @@ import secrets
 import time
 import sqlite3
 import hmac
-from flask import Flask, request, session, jsonify, Response, send_from_directory
+import io
+import base64
+import re
+from xml.sax.saxutils import escape
+from urllib.request import Request as UrlRequest, urlopen
+from urllib.error import HTTPError, URLError
+from flask import Flask, request, session, jsonify, Response, send_file
 if not os.environ.get("DATABASE_URL"):
     raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL connection string.")
 import core
@@ -41,6 +47,189 @@ def me():
     if not session.get("uid"):
         return jsonify(error="Please log in."), 401
     return jsonify(username=session["name"])
+
+
+def gemini_request(url, payload, revision=None):
+    headers = {"Content-Type":"application/json", "x-goog-api-key":core.API_KEY}
+    if revision:
+        headers["Api-Revision"] = revision
+    req = UrlRequest(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
+    with urlopen(req, timeout=150) as response:
+        return json.load(response)
+
+
+def save_asset(name, mime, binary):
+    aid = secrets.token_urlsafe(24)
+    with core.db() as c:
+        c.execute("INSERT INTO assets(id,user_id,name,mime,data,created) VALUES (?,?,?,?,?,?)",
+                  (aid,session["uid"],name,mime,base64.b64encode(binary).decode(),time.time()))
+    return jsonify(id=aid, name=name, mime=mime, url="/asset/" + aid)
+
+
+@app.get("/assets")
+def list_assets():
+    if not session.get("uid"):
+        return jsonify(error="Please log in."), 401
+    with core.db() as c:
+        rows = c.execute("SELECT id,name,mime FROM assets WHERE user_id=? ORDER BY created DESC LIMIT 30",
+                         (session["uid"],))
+        return jsonify(assets=[dict(r) for r in rows])
+
+
+@app.get("/capabilities")
+def capabilities():
+    if not session.get("uid"):
+        return jsonify(error="Please log in."), 401
+    return jsonify(paidImages=os.environ.get("ENABLE_PAID_IMAGES") == "1")
+
+
+def vector_poster(prompt):
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    instruction = (
+        "Design a simple vector poster based on this request. Return JSON with "
+        'title (short), subtitle (short), motif (one of abstract, landscape, technology, nature), '
+        'and colors (array of three hex colors like "#123456"). Request: ' + prompt
+    )
+    result = gemini_request(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+        {"contents":[{"role":"user","parts":[{"text":instruction}]}],
+         "generationConfig":{"responseMimeType":"application/json"}})
+    parts = result["candidates"][0]["content"]["parts"]
+    design = json.loads("".join(p["text"] for p in parts if "text" in p and not p.get("thought")))
+    colors = design.get("colors", [])
+    if not isinstance(colors, list) or len(colors) < 3 or not all(
+        isinstance(c,str) and re.fullmatch(r"#[0-9a-fA-F]{6}",c) for c in colors[:3]
+    ):
+        colors = ["#16213e","#7662df","#58c7d9"]
+    bg, mid, accent = colors[:3]
+    title = escape(str(design.get("title","Creative poster"))[:45])
+    subtitle = escape(str(design.get("subtitle",""))[:80])
+    motif = design.get("motif")
+    if motif == "landscape":
+        art = f'<circle cx="760" cy="180" r="80" fill="{accent}"/><path d="M0 460 L230 160 480 440 680 220 1024 470 V640 H0Z" fill="{mid}"/>'
+    elif motif == "nature":
+        art = "".join(f'<ellipse cx="{520+i*47}" cy="{220+(i%2)*45}" rx="30" ry="125" transform="rotate({-35+i*9} {520+i*47} {220+(i%2)*45})" fill="{accent}" opacity=".75"/>' for i in range(7))
+    elif motif == "technology":
+        art = "".join(f'<rect x="{520+i*55}" y="{100+(i%3)*45}" width="36" height="240" rx="18" fill="{accent}" opacity=".75"/>' for i in range(7))
+    else:
+        art = "".join(f'<circle cx="{570+i*55}" cy="{210+(i%2)*80}" r="{105-i*7}" fill="{accent}" opacity=".65"/>' for i in range(6))
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="640" viewBox="0 0 1024 640">'
+           f'<rect width="1024" height="640" fill="{bg}"/><circle cx="850" cy="80" r="260" fill="{mid}" opacity=".35"/>'
+           f'{art}<rect x="0" y="455" width="1024" height="185" fill="{bg}" opacity=".94"/>'
+           f'<text x="55" y="530" fill="white" font-family="sans-serif" font-weight="bold" font-size="36">{title}</text>'
+           f'<text x="55" y="578" fill="{accent}" font-family="sans-serif" font-size="20">{subtitle}</text></svg>')
+    return save_asset("Gemini-Poster.svg", "image/svg+xml", svg.encode())
+
+
+@app.get("/asset/<aid>")
+def get_asset(aid):
+    if not session.get("uid"):
+        return jsonify(error="Please log in."), 401
+    with core.db() as c:
+        row = c.execute("SELECT * FROM assets WHERE id=? AND user_id=?", (aid,session["uid"])).fetchone()
+    if not row:
+        return jsonify(error="File not found."), 404
+    return send_file(io.BytesIO(base64.b64decode(row["data"])), mimetype=row["mime"],
+                     as_attachment=request.args.get("download") == "1", download_name=row["name"])
+
+
+@app.post("/tools/image")
+def create_image():
+    if not session.get("uid"):
+        return jsonify(error="Please log in."), 401
+    data = request.get_json()
+    prompt = str(data.get("prompt","")).strip()
+    if not 0 < len(prompt) <= 4000:
+        return jsonify(error="Enter a prompt up to 4000 characters."), 400
+    try:
+        if data.get("mode", "poster") != "photo":
+            return vector_poster(prompt)
+        if os.environ.get("ENABLE_PAID_IMAGES") != "1":
+            return jsonify(error="Paid image generation is disabled by the owner."), 403
+        model = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-nano-banana-3")
+        result = gemini_request(
+            "https://generativelanguage.googleapis.com/v1beta/interactions",
+            {"model":model, "input":[{"type":"text", "text":prompt}]}, "2026-05-20")
+        for step in reversed(result.get("steps", [])):
+            if step.get("type") != "model_output":
+                continue
+            for item in reversed(step.get("content", [])):
+                if item.get("type") == "image" and item.get("data"):
+                    mime = item.get("mime_type", "image/png")
+                    if mime not in ("image/png", "image/jpeg", "image/webp"):
+                        continue
+                    suffix = {"image/png":".png", "image/jpeg":".jpg", "image/webp":".webp"}[mime]
+                    return save_asset("Gemini-Image" + suffix, mime, base64.b64decode(item["data"]))
+        return jsonify(error="Gemini returned no image."), 502
+    except HTTPError as error:
+        return jsonify(error=f"Image API HTTP {error.code}. Check model access and quota."), 502
+    except (URLError, TimeoutError, ValueError, KeyError):
+        return jsonify(error="Could not generate image."), 502
+
+
+@app.post("/tools/ppt")
+def create_ppt():
+    if not session.get("uid"):
+        return jsonify(error="Please log in."), 401
+    data = request.get_json()
+    topic = str(data.get("prompt","")).strip()
+    try:
+        count = int(data.get("count", 6))
+    except (ValueError, TypeError):
+        return jsonify(error="Invalid slide count."), 400
+    if not 0 < len(topic) <= 4000 or not 3 <= count <= 12:
+        return jsonify(error="Enter a topic and choose 3–12 slides."), 400
+    try:
+        from pptx import Presentation
+        from pptx.util import Inches, Pt
+        from pptx.dml.color import RGBColor
+        model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+        instruction = (
+            f"Create a presentation with exactly {count} slides about: {topic}. "
+            'Return JSON only in this shape: {"title":"Deck title","slides":'
+            '[{"title":"Slide title","bullets":["Short point","Short point"]}]}. '
+            "Use concise, accurate points in the language of the topic."
+        )
+        result = gemini_request(
+            "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+            {"contents":[{"role":"user","parts":[{"text":instruction}]}],
+             "generationConfig":{"responseMimeType":"application/json"}})
+        parts = result["candidates"][0]["content"]["parts"]
+        deck = json.loads("".join(p["text"] for p in parts if "text" in p and not p.get("thought")))
+        slides = deck["slides"]
+        if not isinstance(slides, list) or not slides:
+            raise ValueError("No slides returned.")
+        prs = Presentation()
+        prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+        for i, item in enumerate(slides[:12]):
+            slide = prs.slides.add_slide(prs.slide_layouts[6])
+            slide.background.fill.solid()
+            slide.background.fill.fore_color.rgb = RGBColor(16, 24, 44)
+            def box(x, y, w, h, text, size, color, bold=False):
+                frame = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)).text_frame
+                frame.word_wrap = True
+                p = frame.paragraphs[0]
+                p.text = str(text)
+                p.font.size = Pt(size)
+                p.font.bold = bold
+                p.font.color.rgb = RGBColor(*color)
+            box(.6,.35,11,.35,str(deck.get("title","Presentation"))[:80],13,(155,170,215))
+            box(.6,1,12,1.25,str(item.get("title","Slide"))[:100],32,(191,174,255),True)
+            bullets = item.get("bullets", [])
+            if not isinstance(bullets, list):
+                bullets = [str(bullets)]
+            for j, bullet in enumerate(bullets[:5]):
+                box(.8,2.4+j*.8,11.6,.75,"•  " + str(bullet)[:200],21,(235,240,255))
+            box(11.9,7,1,.3,str(i+1),12,(155,170,215))
+        out = io.BytesIO()
+        prs.save(out)
+        out.seek(0)
+        return save_asset("Gemini-Presentation.pptx",
+                          "application/vnd.openxmlformats-officedocument.presentationml.presentation", out.getvalue())
+    except HTTPError as error:
+        return jsonify(error=f"Presentation API HTTP {error.code}. Check model access and quota."), 502
+    except (URLError, TimeoutError, ValueError, KeyError, TypeError, IndexError):
+        return jsonify(error="Could not create the presentation. Try a shorter topic."), 502
 
 
 @app.post("/login")

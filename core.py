@@ -53,6 +53,147 @@ pre{margin:0;padding:14px;overflow:auto;white-space:pre;line-height:1.55}code{fo
 dialog{border:0;background:transparent;color:var(--text);width:min(420px,95%);padding:0}dialog::backdrop{background:#0008}.dialog-card{padding:22px}
 #notice{position:fixed;bottom:15px;right:15px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;z-index:8;max-width:85%}
 @media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:5;box-shadow:4px 0 20px #0004}aside:not(.open){display:none}#menu{display:block}header{padding:10px}#scroll{padding:14px 8px}.compose-area{padding:8px}.body{padding:10px}.message{gap:7px}.avatar{width:28px;height:28px}.suggestions{grid-template-columns:1fr}}
+/* Floating workspace */
+body {
+  background:
+    radial-gradient(ellipse at 72% 0%, #6655c43b, transparent 42%),
+    radial-gradient(ellipse at 100% 85%, #1689a52b, transparent 38%),
+    radial-gradient(ellipse at 12% 100%, #6955bb26, transparent 38%),
+    #0b1020;
+}
+html[data-theme=light] body {
+  background: radial-gradient(ellipse at 75% 0%, #c9c2ff90, transparent 42%),
+    radial-gradient(ellipse at 100% 90%, #afe6ef70, transparent 38%), #f2f5fc;
+}
+#app { gap: 14px; padding: 16px; }
+aside {
+  width: 270px; border: 1px solid var(--line); border-radius: 24px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(22px); box-shadow: 0 16px 45px #0003;
+  padding: 18px 14px; gap: 14px; position: relative;
+}
+.brand { font-size: 17px; letter-spacing: -.7px; gap: 10px; }
+.mark {
+  position: relative; border-radius: 14px;
+  background: linear-gradient(135deg, #a383ff, #5575f1 55%, #24b8c9);
+  box-shadow: 0 5px 20px #7563e950;
+}
+#newChat { border-radius: 14px; padding: 13px 14px; text-align: left; }
+#search { border-radius: 14px; background: color-mix(in srgb, var(--card) 70%, transparent); }
+aside .muted { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; padding: 0 8px; }
+.thread { border: 1px solid transparent; border-radius: 13px; }
+.thread.active { border-color: var(--line); background: var(--hover); }
+.account { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+main { position: relative; }
+header {
+  min-height: 52px; width: min(820px, 100%); margin: 0 auto 6px;
+  border: 1px solid var(--line); border-radius: 18px; padding: 9px 14px;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  backdrop-filter: blur(20px); box-shadow: 0 8px 26px #0002;
+}
+header strong { font-size: 15px; letter-spacing: -.3px; }
+#menu { display: block; color: var(--muted); border: 1px solid var(--line); padding: 6px 9px; }
+body.sidebar-collapsed #side { display: none; }
+.header-title { display: flex; flex-direction: column; gap: 1px; }
+.header-title small { color: var(--muted); font-size: 10px; letter-spacing: .7px; }
+.badge { background: #7868ed20; border-color: #7868ed55; }
+#scroll { padding: 16px 10px; }
+#welcome { min-height: 52vh; position: relative; }
+#welcome .mark { width: 64px; height: 64px; font-size: 35px; border-radius: 22px; }
+#welcome .mark::after {
+  content: ""; position: absolute; inset: -12px; z-index: -1;
+  border: 1px solid #9b8bff44; border-radius: 30px;
+}
+.eyebrow {
+  margin-top: 24px; color: var(--accent); font-size: 10px; font-weight: 750;
+  letter-spacing: 2.2px; text-transform: uppercase;
+}
+#welcome h1 {
+  font-size: clamp(34px, 5.5vw, 58px); line-height: 1.08; letter-spacing: -2.5px;
+  margin: 12px 0 4px; font-weight: 720;
+  background: linear-gradient(110deg, var(--text) 15%, #b3a7ff 65%, #83d9e9);
+  background-clip: text; -webkit-text-fill-color: transparent;
+}
+#welcome p { margin: 8px 0; font-size: 15px; }
+.suggestions { width: min(610px, 100%); gap: 12px; margin-top: 24px; }
+.suggestions button {
+  display: flex; align-items: center; gap: 12px; padding: 14px;
+  border: 1px solid var(--line); border-radius: 17px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  box-shadow: 0 6px 18px #0001; transition: transform .18s, border-color .18s;
+}
+.suggestions button:hover { transform: translateY(-3px); border-color: var(--accent); background: var(--card); }
+.suggest-icon {
+  display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0;
+  border-radius: 12px; background: #8170ef25; font-size: 20px;
+}
+.suggest-title { display: block; font-weight: 650; font-size: 14px; }
+.suggest-desc { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+.message { margin-bottom: 16px; gap: 10px; }
+.message .body { border-color: transparent; background: transparent; padding: 9px 12px; }
+.message.user { flex-direction: row-reverse; }
+.message.user .body {
+  flex: 0 1 auto; max-width: 82%; background: var(--card);
+  border: 1px solid var(--line); border-radius: 19px 5px 19px 19px;
+  box-shadow: 0 4px 14px #0001;
+}
+.message.assistant .avatar { box-shadow: 0 5px 14px #7563e940; }
+.compose-area { padding: 8px 8px 2px; }
+.composer {
+  border: 1px solid #8d83d75c; border-radius: 24px; padding: 12px 14px;
+  background: color-mix(in srgb, var(--card) 93%, transparent);
+  backdrop-filter: blur(24px); box-shadow: 0 14px 42px #0004, 0 0 0 1px #a395ff14;
+  transition: border-color .18s;
+}
+.composer:focus-within { border-color: var(--accent); }
+textarea { font-size: 16px; padding: 8px 5px; min-height: 48px; }
+textarea::placeholder { color: var(--muted); }
+.actions { gap: 5px; border-top: 1px solid var(--line); padding-top: 8px; }
+.actions button { border-radius: 12px; }
+.actions .primary {
+  padding: 9px 17px; border-radius: 13px; box-shadow: 0 4px 14px #7563e944;
+}
+.foot { margin-top: 9px; opacity: .8; }
+.auth-card { border-radius: 28px; backdrop-filter: blur(22px); }
+.auth-card .mark { width: 52px; height: 52px; font-size: 29px; }
+#sideBackdrop { display: none; }
+.tool-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.tool-tabs .selected { background: var(--hover); color: var(--accent); }
+#imageMode { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 6px; }
+#toolPrompt { width: 100%; min-height: 90px; border: 1px solid var(--line); background: var(--card); }
+#creativeDialog { width: min(560px, 95vw); max-height: 88dvh; overflow: auto; }
+#assetList, #playlist { display: grid; gap: 8px; margin-top: 12px; }
+.asset-row { display: flex; align-items: center; gap: 9px; padding: 9px; border: 1px solid var(--line); border-radius: 12px; }
+.asset-row img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; }
+.asset-row a { margin-left: auto; color: var(--accent); }
+#miniPlayer {
+  position: fixed; right: 16px; bottom: 16px; z-index: 4; width: min(340px, calc(100vw - 32px));
+  padding: 12px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--panel); box-shadow: 0 12px 36px #0005;
+}
+#miniPlayer audio { width: 100%; height: 34px; margin-top: 8px; }
+#trackName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+@media (max-width: 760px) {
+  #app { padding: 8px; gap: 0; }
+  aside { position: fixed; inset: 8px auto 8px 8px; width: min(280px, 84vw); z-index: 6; }
+  #sideBackdrop.open { display: block; position: fixed; inset: 0; background: #0007; z-index: 5; border: 0; border-radius: 0; }
+  header { margin-bottom: 2px; padding: 6px 9px; border-radius: 16px; }
+  #scroll { padding: 10px 2px; }
+  #welcome { min-height: 46vh; }
+  #welcome h1 { letter-spacing: -1.6px; }
+  .suggestions { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; margin-top: 15px; }
+  .suggestions button { padding: 9px; gap: 6px; }
+  .suggest-icon { width: 28px; height: 28px; font-size: 16px; border-radius: 8px; }
+  .suggest-title { font-size: 12px; }
+  .suggest-desc { display: none; }
+  .compose-area { padding: 5px 0 0; }
+  .composer { border-radius: 19px; padding: 8px 10px; }
+  .message .body { padding: 8px; }
+  body.sidebar-collapsed #side.open { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
 </style>
 </head>
 <body>
@@ -66,6 +207,7 @@ dialog{border:0;background:transparent;color:var(--text);width:min(420px,95%);pa
 </form><p id="authError" class="error" role="alert"></p>
 </div></section>
 <section id="app" hidden>
+<button id="sideBackdrop" aria-label="Close sidebar"></button>
 <aside id="side">
 <div class="brand"><span class="mark">✦</span> Gemini Workspace</div>
 <button id="newChat" class="primary">＋ New chat</button>
@@ -76,8 +218,8 @@ dialog{border:0;background:transparent;color:var(--text);width:min(420px,95%);pa
 </div></div>
 </aside>
 <main>
-<header><button id="menu" aria-label="Toggle sidebar">☰</button><strong>AI Assistant</strong>
-<span class="badge">✦ Gemini</span><button id="theme" title="Toggle light and dark mode">☀ / ☾</button></header>
+<header><button id="menu" aria-label="Toggle sidebar">☰</button><div class="header-title"><strong>AI Assistant</strong><small>PERSONAL WORKSPACE</small></div>
+<span class="badge">✦ Gemini</span><button id="creativeTools" title="Creative tools">✦ Studio</button><button id="theme" title="Toggle light and dark mode">☀ / ☾</button></header>
 <div id="scroll"><div id="messages"></div></div>
 <div class="compose-area"><form id="chatForm" class="composer">
 <div id="preview"></div>
@@ -91,6 +233,39 @@ dialog{border:0;background:transparent;color:var(--text);width:min(420px,95%);pa
 </div><div id="emojiPanel" hidden></div>
 </form><div class="foot">AI can make mistakes. Files and prompts are sent to Gemini for analysis.</div></div>
 </main></section>
+<dialog id="creativeDialog"><div class="dialog-card">
+<div class="row"><h2 style="margin:0;flex:1">✦ Creative Studio</h2><button id="closeStudio">✕</button></div>
+<div class="tool-tabs">
+<button data-tool="image" class="selected">🎨 Image</button>
+<button data-tool="ppt">📊 PowerPoint</button>
+<button data-tool="audio">🎵 Music</button>
+</div>
+<div id="generatePanel">
+<textarea id="toolPrompt" placeholder="Describe the image you want..."></textarea>
+<div id="imageOptions">
+<label class="muted">Image style
+<select id="imageMode">
+<option value="poster">Vector poster</option>
+<option value="photo" id="paidImageOption" hidden>AI image (paid API)</option>
+</select></label>
+</div>
+<div id="slideOptions" hidden><label>Slides <input id="slideCount" type="number" min="3" max="12" value="6" style="width:75px"></label></div>
+<p class="muted" id="toolHint">Vector poster uses the text model quota.</p>
+<button id="runTool" class="primary">Generate poster</button>
+</div>
+<div id="audioPanel" hidden>
+<p class="muted">Choose audio files from your device to play. Files stay on this device.</p>
+<button id="addMusic" class="primary">＋ Add songs</button>
+<input id="musicFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden>
+<div id="playlist"></div>
+</div>
+<p id="studioStatus" class="muted" role="status"></p>
+<div id="assetList"></div>
+</div></dialog>
+<div id="miniPlayer" hidden>
+<div class="row"><span>🎵</span><strong id="trackName"></strong><button id="prevTrack" title="Previous">⏮</button><button id="nextTrack" title="Next">⏭</button><button id="stopMusic" title="Close player">✕</button></div>
+<audio id="audioPlayer" controls></audio>
+</div>
 <dialog id="settingsDialog"><div class="dialog-card">
 <h2>Account settings</h2><p id="profileName" class="muted"></p>
 <form id="passwordForm"><input id="oldPassword" type="password" placeholder="Current password" autocomplete="current-password" required>
@@ -110,8 +285,20 @@ async function api(path,data){
 function theme(value){document.documentElement.dataset.theme=value;localStorage.setItem("workspaceTheme",value)}
 theme(localStorage.getItem("workspaceTheme")||"dark");
 $("theme").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-$("menu").onclick=()=>$("side").classList.toggle("open");
-function closeSide(){if(mobile())$("side").classList.remove("open")}
+function toggleSide(open){
+ $("side").classList.toggle("open",open);
+ $("sideBackdrop").classList.toggle("open",open);
+ $("menu").setAttribute("aria-expanded",String(open));
+}
+$("menu").onclick=()=>{
+ if(mobile())toggleSide(!$("side").classList.contains("open"));
+ else{
+  const collapsed=document.body.classList.toggle("sidebar-collapsed");
+  $("menu").setAttribute("aria-expanded",String(!collapsed));
+ }
+};
+$("sideBackdrop").onclick=()=>toggleSide(false);
+function closeSide(){if(mobile())toggleSide(false)}
 function scrollEnd(){$("scroll").scrollTop=$("scroll").scrollHeight}
 function setBusy(value){busy=value;$("send").disabled=value;$("newChat").disabled=value;$("prompt").disabled=value}
 async function refreshThreads(){threads=(await api("/threads")).threads;renderThreads()}
@@ -131,13 +318,23 @@ function welcome(){
  const root=$("messages");root.replaceChildren();
  const box=document.createElement("div");box.id="welcome";
  const mark=document.createElement("div");mark.className="mark";mark.textContent="✦";
+ const eyebrow=document.createElement("div");eyebrow.className="eyebrow";eyebrow.textContent="Gemini Workspace";
  const h=document.createElement("h1");h.textContent="How can I help you?";
  const p=document.createElement("p");p.textContent="Ask in Tamil, Tanglish or English.";
  const cards=document.createElement("div");cards.className="suggestions";
- for(const text of ["📚 Explain a topic simply","💻 Help me write code","📅 Plan my day","📄 Analyse a document"]){
-  const b=document.createElement("button");b.textContent=text;b.onclick=()=>{$("prompt").value=text;$("prompt").focus()};cards.append(b);
+ for(const [icon,title,desc,text] of [
+  ["📚","Learn a topic","Clear explanations","Explain a topic simply"],
+  ["💻","Write code","Build and debug","Help me write code"],
+  ["📅","Plan a task","Organise your work","Plan my day"],
+  ["📄","Analyse a file","Explore documents","Analyse this document"]
+ ]){
+  const b=document.createElement("button");
+  const symbol=document.createElement("span");symbol.className="suggest-icon";symbol.textContent=icon;
+  const copy=document.createElement("span"),name=document.createElement("span"),sub=document.createElement("span");
+  name.className="suggest-title";name.textContent=title;sub.className="suggest-desc";sub.textContent=desc;
+  copy.append(name,sub);b.append(symbol,copy);b.onclick=()=>{$("prompt").value=text;$("prompt").focus()};cards.append(b);
  }
- box.append(mark,h,p,cards);root.append(box);
+ box.append(mark,eyebrow,h,p,cards);root.append(box);
 }
 function inline(el,text){
  const tokens=text.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/g);
@@ -273,11 +470,85 @@ async function auth(path){
 $("authForm").onsubmit=e=>{e.preventDefault();auth("/login")};
 $("register").onclick=()=>{if($("authForm").reportValidity())auth("/register")};
 $("logout").onclick=async()=>{
- if(busy)return;try{await api("/logout",{});active=null;threads=[];files=[];preview();$("messages").replaceChildren();$("prompt").value="";$("app").hidden=true;$("auth").hidden=false;closeSide()}catch(e){notify(e.message)}
+ if(busy)return;try{await api("/logout",{});active=null;threads=[];files=[];preview();$("messages").replaceChildren();$("prompt").value="";
+ $("audioPlayer").pause();$("audioPlayer").removeAttribute("src");$("audioPlayer").load();$("miniPlayer").hidden=true;
+ tracks.forEach(t=>URL.revokeObjectURL(t.url));tracks=[];trackIndex=-1;renderPlaylist();
+ $("app").hidden=true;$("auth").hidden=false;closeSide()}catch(e){notify(e.message)}
 };
 $("settings").onclick=()=>{if(busy)return;$("settingsMsg").textContent="";$("settingsDialog").showModal()};
 $("closeSettings").onclick=()=>$("settingsDialog").close();
 $("passwordForm").onsubmit=async e=>{e.preventDefault();try{await api("/password",{old:$("oldPassword").value,new:$("newPassword").value});$("passwordForm").reset();$("settingsMsg").textContent="Password changed."}catch(e){$("settingsMsg").textContent=e.message}};
+let studioTool="image",tracks=[],trackIndex=-1;
+function selectTool(tool){
+ studioTool=tool;
+ $("imageMode").value="poster";
+ document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("selected",b.dataset.tool===tool));
+ $("generatePanel").hidden=tool==="audio";$("audioPanel").hidden=tool!=="audio";
+ $("slideOptions").hidden=tool!=="ppt";$("assetList").hidden=tool==="audio";
+ $("imageOptions").hidden=tool!=="image";
+ $("toolPrompt").placeholder=tool==="ppt"?"Presentation topic and audience...":"Describe the image you want...";
+ $("runTool").textContent=tool==="ppt"?"Generate PowerPoint":"Generate poster";
+ $("toolHint").textContent=tool==="ppt"?"Create a downloadable .pptx presentation.":"Vector poster uses the text model quota.";
+ $("studioStatus").textContent="";
+}
+function assetRow(asset,first=false){
+ const row=document.createElement("div");row.className="asset-row";
+ if(asset.mime.startsWith("image/")){
+  const img=document.createElement("img");img.src="/asset/"+asset.id;img.alt="Generated image";row.append(img);
+ }else{const icon=document.createElement("span");icon.textContent="📊";row.append(icon)}
+ const name=document.createElement("span");name.textContent=asset.name;
+ const link=document.createElement("a");link.href="/asset/"+asset.id+"?download=1";link.textContent="Download";
+ row.append(name,link);if(first)$("assetList").prepend(row);else $("assetList").append(row);
+}
+async function refreshAssets(){
+ $("assetList").replaceChildren();
+ try{const r=await api("/assets");for(const a of r.assets)assetRow(a)}catch(e){$("studioStatus").textContent=e.message}
+}
+$("creativeTools").onclick=()=>{
+ selectTool("image");$("creativeDialog").showModal();refreshAssets();
+ api("/capabilities").then(c=>{$("paidImageOption").hidden=!c.paidImages}).catch(()=>{});
+};
+$("imageMode").onchange=()=>{
+ const paid=$("imageMode").value==="photo";
+ $("runTool").textContent=paid?"Generate AI image":"Generate poster";
+ $("toolHint").textContent=paid?"This option may incur Gemini API charges.":"Vector poster uses the text model quota.";
+};
+$("closeStudio").onclick=()=>$("creativeDialog").close();
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));
+$("runTool").onclick=async()=>{
+ const prompt=$("toolPrompt").value.trim();if(!prompt)return;
+ const tool=studioTool;if(tool==="audio")return;
+ $("runTool").disabled=true;$("studioStatus").textContent="Generating…";
+ try{
+  const a=await api("/tools/"+tool,{prompt,count:Number($("slideCount").value),mode:$("imageMode").value});
+  assetRow(a,true);$("studioStatus").textContent="Ready to download.";
+ }catch(e){$("studioStatus").textContent=e.message}
+ finally{$("runTool").disabled=false}
+};
+$("addMusic").onclick=()=>$("musicFiles").click();
+function playTrack(index){
+ if(!tracks.length)return;
+ trackIndex=(index+tracks.length)%tracks.length;
+ $("trackName").textContent=tracks[trackIndex].name;
+ $("audioPlayer").src=tracks[trackIndex].url;$("miniPlayer").hidden=false;
+ $("creativeDialog").close();
+ $("audioPlayer").play().catch(()=>notify("Press play to start audio."));
+}
+function renderPlaylist(){
+ $("playlist").replaceChildren();
+ tracks.forEach((track,i)=>{
+  const row=document.createElement("div");row.className="asset-row";
+  const b=document.createElement("button");b.textContent="▶ "+track.name;b.onclick=()=>playTrack(i);row.append(b);$("playlist").append(row);
+ });
+}
+$("musicFiles").onchange=()=>{
+ for(const f of $("musicFiles").files)tracks.push({name:f.name,url:URL.createObjectURL(f)});
+ $("musicFiles").value="";renderPlaylist();
+};
+$("prevTrack").onclick=()=>playTrack(trackIndex-1);
+$("nextTrack").onclick=()=>playTrack(trackIndex+1);
+$("audioPlayer").onended=()=>playTrack(trackIndex+1);
+$("stopMusic").onclick=()=>{$("audioPlayer").pause();$("miniPlayer").hidden=true};
 (async()=>{try{const r=await api("/me");await showApp(r.username)}catch{}})();
 </script>
 </body></html>
@@ -352,6 +623,7 @@ class PostgresConnection:
         script = script.replace("INTEGER PRIMARY KEY", "BIGSERIAL PRIMARY KEY")
         script = script.replace("BLOB", "BYTEA")
         script = script.replace("updated REAL", "updated DOUBLE PRECISION")
+        script = script.replace("created REAL", "created DOUBLE PRECISION")
         for statement in script.split(";"):
             if statement.strip():
                 self.execute(statement)
@@ -383,6 +655,9 @@ with db() as c:
     CREATE TABLE IF NOT EXISTS messages (
       id INTEGER PRIMARY KEY, thread_id INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
       role TEXT NOT NULL, content TEXT NOT NULL, files TEXT NOT NULL DEFAULT '[]');
+    CREATE TABLE IF NOT EXISTS assets (
+      id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
+      name TEXT NOT NULL, mime TEXT NOT NULL, data TEXT NOT NULL, created REAL NOT NULL);
     """)
 
 

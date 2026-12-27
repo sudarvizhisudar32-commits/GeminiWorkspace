@@ -1,5 +1,12 @@
 # Gemini Workspace — free database edition
 
+Creative Studio includes PowerPoint generation, vector posters and a local music player.
+Vector posters use the text model to choose a simple design. They are SVG illustrations.
+Optional generative AI images require a billed Gemini image model. Set
+ENABLE_PAID_IMAGES=1 only if you choose to enable paid image generation.
+GEMINI_IMAGE_MODEL can select a compatible image model. Audio files are played locally
+from the user's device and are not downloaded from a music service.
+
 Deploy as a Docker web service with a persistent Neon PostgreSQL database. No Render disk is required.
 
 ## Environment variables
