@@ -314,7 +314,58 @@ MIMES = {".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".png":"image/png",
          ".webp":"image/webp", ".pdf":"application/pdf"}
 
 
+class PostgresConnection:
+    def __init__(self, url):
+        import psycopg
+        from psycopg.rows import dict_row
+        self.pg = psycopg
+        self.conn = psycopg.connect(url, row_factory=dict_row)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, value, traceback):
+        try:
+            if kind:
+                self.conn.rollback()
+            else:
+                self.conn.commit()
+        finally:
+            self.conn.close()
+
+    def execute(self, sql, params=()):
+        sql = sql.replace("?", "%s")
+        returning = sql.lstrip().startswith(("INSERT INTO users", "INSERT INTO threads"))
+        if returning:
+            sql += " RETURNING id"
+        try:
+            cursor = self.conn.execute(sql, params)
+            if returning:
+                cursor = PgInsertResult(cursor.fetchone()["id"])
+            return cursor
+        except self.pg.IntegrityError as error:
+            raise sqlite3.IntegrityError("Duplicate or invalid record.") from error
+        except self.pg.Error as error:
+            raise sqlite3.DatabaseError("Database operation failed.") from error
+
+    def executescript(self, script):
+        script = script.replace("INTEGER PRIMARY KEY", "BIGSERIAL PRIMARY KEY")
+        script = script.replace("BLOB", "BYTEA")
+        script = script.replace("updated REAL", "updated DOUBLE PRECISION")
+        for statement in script.split(";"):
+            if statement.strip():
+                self.execute(statement)
+
+
+class PgInsertResult:
+    def __init__(self, id):
+        self.lastrowid = id
+
+
 def db():
+    url = os.environ.get("DATABASE_URL")
+    if url:
+        return PostgresConnection(url)
     conn = sqlite3.connect(DB, timeout=20)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")

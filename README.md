@@ -1,26 +1,20 @@
-# Gemini Workspace server
+# Gemini Workspace — free database edition
 
-The Windows and Android clients connect to this shared server. Users create their own accounts. The server owner supplies the Gemini API key.
+Deploy as a Docker web service with a persistent Neon PostgreSQL database. No Render disk is required.
 
-## Hosting
+## Environment variables
 
-Deploy this folder as a Docker service on a host that provides an HTTPS address. Mount a persistent volume at /data. Configure these environment variables in the hosting dashboard.
+- GEMINI_API_KEY: Gemini API key owned by the server operator
+- WORKSPACE_SECRET: a long random value, kept stable across deploys
+- DATABASE_URL: the Neon PostgreSQL connection string, including SSL settings
+- PUBLIC_ORIGIN: the exact Render HTTPS origin, without a trailing slash
 
-- GEMINI_API_KEY: your Gemini API key
-- WORKSPACE_SECRET: a long random value generated for this deployment; keep it stable
-- PUBLIC_ORIGIN: the exact public HTTPS origin, for example https://workspace.example.com
+The application creates its tables on first startup. Users can register and retain chat history across restarts. The database must remain within the provider's free limits. Uploaded attachments are stored in the database for follow-up questions and consume storage.
 
-After deployment, enter the HTTPS origin in the Windows setup or Android server settings. Use the same address on both devices.
+## Deployment
 
-## Local server preview with Docker
+Upload core.py, server.py, Dockerfile, requirements.txt and README.md to the root of a GitHub repository. Create a Render Docker web service on the Free plan. Set the environment variables and deploy. Update PUBLIC_ORIGIN to the actual Render URL after it is assigned.
 
-The following commands build and run the server on your computer. Set the variables in your own environment first.
+Use the same HTTPS URL in the Windows and Android apps. Do not upload API keys or database connection strings to GitHub.
 
-    docker build -t gemini-workspace .
-    docker run --rm -p 8080:8080 -v workspace-data:/data -e GEMINI_API_KEY -e WORKSPACE_SECRET -e PUBLIC_ORIGIN=http://127.0.0.1:8080 -e LOCAL_HTTP=1 gemini-workspace
-
-Open http://127.0.0.1:8080 on the computer. The packaged clients require HTTPS and are intended for a hosted address.
-
-## Notes
-
-The database is separate from the earlier local app's chat.db or workspace.db. The volume must persist across deployments. Gemini API usage is billed to the server owner's project where applicable. Add account and usage limits before opening registration to the general public. Uploaded files and prompts are sent to Gemini. Voice features depend on browser or WebView support.
+Free hosting can sleep and have a startup delay. Provider quotas and Gemini API costs may apply. Existing SQLite data is not automatically transferred. This project is a small group prototype and needs usage limits and operational review before public release.

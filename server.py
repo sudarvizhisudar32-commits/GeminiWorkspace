@@ -5,6 +5,8 @@ import time
 import sqlite3
 import hmac
 from flask import Flask, request, session, jsonify, Response, send_from_directory
+if not os.environ.get("DATABASE_URL"):
+    raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL connection string.")
 import core
 
 core.API_KEY = os.environ["GEMINI_API_KEY"]
