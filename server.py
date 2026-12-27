@@ -8,6 +8,7 @@ import io
 import base64
 import re
 from xml.sax.saxutils import escape
+from html import escape as html_escape
 from urllib.request import Request as UrlRequest, urlopen
 from urllib.error import HTTPError, URLError
 from flask import Flask, request, session, jsonify, Response, send_file
@@ -39,7 +40,31 @@ def origin_check():
 
 @app.get("/")
 def home():
-    return Response(core.HTML, mimetype="text/html", headers={"Cache-Control":"no-store"})
+    verification = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+    tag = ('<meta name="google-site-verification" content="' + html_escape(verification, quote=True) + '">'
+           if verification else "")
+    return Response(core.HTML.replace("__SEARCH_CONSOLE_META__", tag),
+                    mimetype="text/html", headers={"Cache-Control":"no-store"})
+
+
+@app.get("/robots.txt")
+def robots():
+    origin = os.environ.get("PUBLIC_ORIGIN", "").rstrip("/")
+    body = "User-agent: *\nAllow: /$\nDisallow: /thread\nDisallow: /threads\nDisallow: /asset/\n"
+    if origin.startswith("https://"):
+        body += "Sitemap: " + origin + "/sitemap.xml\n"
+    return Response(body, mimetype="text/plain")
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    origin = os.environ.get("PUBLIC_ORIGIN", "").rstrip("/")
+    if not origin.startswith("https://"):
+        return Response("Public HTTPS origin is not configured.", status=503)
+    body = ('<?xml version="1.0" encoding="UTF-8"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'
+            + escape(origin + "/") + '</loc></url></urlset>')
+    return Response(body, mimetype="application/xml")
 
 
 @app.get("/me")

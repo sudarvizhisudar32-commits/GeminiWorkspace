@@ -1,5 +1,13 @@
 # Zivra AI — free database edition
 
+## Google Search indexing
+
+Add the Render HTTPS URL as a URL-prefix property in Google Search Console.
+Choose HTML tag verification. Copy the value of the tag's content attribute
+into the Render environment variable GOOGLE_SITE_VERIFICATION. Save and redeploy,
+then click Verify in Search Console. Submit sitemap.xml and request indexing
+for the home URL. Google decides whether and when to index the page.
+
 Creative Studio includes PowerPoint generation, vector posters and a local music player.
 Vector posters use the text model to choose a simple design. They are SVG illustrations.
 Optional generative AI images require a billed Gemini image model. Set

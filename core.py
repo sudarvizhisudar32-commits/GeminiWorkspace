@@ -5,6 +5,8 @@ HTML = r"""
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zivra AI</title>
+<meta name="description" content="Zivra AI is a personal AI workspace for chat, document analysis, PowerPoint presentations and creative tools.">
+__SEARCH_CONSOLE_META__
 <style>
 :root{color-scheme:dark;--bg:#0c1223;--panel:#141d31;--card:#1b263d;--line:#30405d;--text:#eef2ff;--muted:#a7b5d0;--accent:#a698ff;--hover:#273550;--grad:linear-gradient(135deg,#7563e9,#467de0)}
 html[data-theme=light]{color-scheme:light;--bg:#f2f5fc;--panel:#e7edf8;--card:#fff;--line:#ced8e8;--text:#202b42;--muted:#52627b;--accent:#5443bb;--hover:#dbe4f5}
@@ -200,6 +202,7 @@ textarea::placeholder { color: var(--muted); }
 <section id="auth">
 <div class="auth-card">
 <div class="mark">Z✦</div><h1>Zivra AI</h1><p class="muted">Your personal AI workspace</p>
+<p class="muted">Chat with AI, analyse documents, create PowerPoint presentations and design vector posters in one workspace.</p>
 <form id="authForm">
 <input id="username" placeholder="Username" autocomplete="username" minlength="3" maxlength="50" required>
 <input id="password" type="password" placeholder="Password" autocomplete="current-password" minlength="8" maxlength="128" required>
