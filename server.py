@@ -144,7 +144,7 @@ def vector_poster(prompt):
            f'{art}<rect x="0" y="455" width="1024" height="185" fill="{bg}" opacity=".94"/>'
            f'<text x="55" y="530" fill="white" font-family="sans-serif" font-weight="bold" font-size="36">{title}</text>'
            f'<text x="55" y="578" fill="{accent}" font-family="sans-serif" font-size="20">{subtitle}</text></svg>')
-    return save_asset("Zivra-Poster.svg", "image/svg+xml", svg.encode())
+    return save_asset("Seyon-Poster.svg", "image/svg+xml", svg.encode())
 
 
 @app.get("/asset/<aid>")
@@ -216,7 +216,7 @@ def create_video():
                     continue
                 for item in reversed(step.get("content", [])):
                     if item.get("type") == "video" and item.get("data"):
-                        asset = save_asset("Zivra-Video.mp4", "video/mp4", base64.b64decode(item["data"]))
+                        asset = save_asset("Seyon-Video.mp4", "video/mp4", base64.b64decode(item["data"]))
                         with video_lock:
                             video_jobs[job_id].update(status="done", asset=asset.get_json())
                         return
@@ -276,8 +276,8 @@ def create_image():
                     if mime not in ("image/png", "image/jpeg", "image/webp"):
                         continue
                     suffix = {"image/png":".png", "image/jpeg":".jpg", "image/webp":".webp"}[mime]
-                    return save_asset("Zivra-Image" + suffix, mime, base64.b64decode(item["data"]))
-        return jsonify(error="Gemini returned no image."), 502
+                    return save_asset("Seyon-Image" + suffix, mime, base64.b64decode(item["data"]))
+        return jsonify(error="The image service returned no image."), 502
     except HTTPError as error:
         return jsonify(error=f"Image API HTTP {error.code}. Check model access and quota."), 502
     except (URLError, TimeoutError, ValueError, KeyError):
@@ -341,7 +341,7 @@ def create_ppt():
         out = io.BytesIO()
         prs.save(out)
         out.seek(0)
-        return save_asset("Zivra-Presentation.pptx",
+        return save_asset("Seyon-Presentation.pptx",
                           "application/vnd.openxmlformats-officedocument.presentationml.presentation", out.getvalue())
     except HTTPError as error:
         return jsonify(error=f"Presentation API HTTP {error.code}. Check model access and quota."), 502
@@ -456,12 +456,12 @@ def workspace(route):
                     answer += chunk
                     yield event({"text":chunk})
                 if not answer:
-                    raise ValueError("Gemini returned no text.")
+                    raise ValueError("The AI service returned no text.")
                 with core.db() as c:
                     c.execute("INSERT INTO messages(thread_id,role,content) VALUES (?,'assistant',?)", (tid,answer))
                 yield event({"done":True})
             except Exception:
-                yield event({"error":"Gemini request failed. Check server logs, model and quota."})
+                yield event({"error":"AI request failed. Please try again later."})
         return Response(stream(), mimetype="application/x-ndjson", headers={"Cache-Control":"no-store", "X-Accel-Buffering":"no"})
     except (ValueError, KeyError, TypeError) as e:
         return jsonify(error=str(e)), 400

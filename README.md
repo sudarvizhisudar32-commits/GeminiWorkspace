@@ -1,4 +1,4 @@
-# Zivra AI — free database edition
+# Seyon AI — free database edition
 
 ## Google Search indexing
 
