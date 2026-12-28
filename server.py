@@ -452,7 +452,7 @@ def workspace(route):
             yield event({"thread":tid})
             try:
                 answer = ""
-                for chunk in core.gemini_stream(rows):
+                for chunk in core.gemini_stream(rows, data.get("replyLanguage", "auto")):
                     answer += chunk
                     yield event({"text":chunk})
                 if not answer:
