@@ -7,11 +7,12 @@ import hmac
 import io
 import base64
 import re
+import threading
 from xml.sax.saxutils import escape
 from html import escape as html_escape
 from urllib.request import Request as UrlRequest, urlopen
 from urllib.error import HTTPError, URLError
-from flask import Flask, request, session, jsonify, Response, send_file
+from flask import Flask, request, session, jsonify, Response, send_file, copy_current_request_context
 if not os.environ.get("DATABASE_URL"):
     raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL connection string.")
 import core
@@ -105,7 +106,7 @@ def list_assets():
 def capabilities():
     if not session.get("uid"):
         return jsonify(error="Please log in."), 401
-    return jsonify(paidImages=os.environ.get("ENABLE_PAID_IMAGES") == "1")
+    return jsonify(paidImages=os.environ.get("ENABLE_PAID_IMAGES") == "1", paidVideo=os.environ.get("ENABLE_PAID_VIDEO") == "1")
 
 
 def vector_poster(prompt):
@@ -158,6 +159,93 @@ def get_asset(aid):
                      as_attachment=request.args.get("download") == "1", download_name=row["name"])
 
 
+def reference_part(value):
+    if not value:
+        return None
+    if not isinstance(value, dict) or value.get("mime_type") not in ("image/png", "image/jpeg", "image/webp"):
+        raise ValueError("Unsupported reference image.")
+    data = value.get("data", "")
+    if not isinstance(data, str) or len(data) > 7_000_000:
+        raise ValueError("Reference image is too large.")
+    base64.b64decode(data, validate=True)
+    return {"type":"image", "mime_type":value["mime_type"], "data":data}
+
+
+video_jobs = {}
+video_lock = threading.Lock()
+
+
+@app.post("/tools/video")
+def create_video():
+    if not session.get("uid"):
+        return jsonify(error="Please log in."), 401
+    if os.environ.get("ENABLE_PAID_VIDEO") != "1":
+        return jsonify(error="Video generation is disabled by the owner."), 403
+    data = request.get_json()
+    prompt = str(data.get("prompt", "")).strip()
+    if not 0 < len(prompt) <= 4000:
+        return jsonify(error="Enter a prompt up to 4000 characters."), 400
+    try:
+        reference = reference_part(data.get("reference"))
+    except (ValueError, TypeError):
+        return jsonify(error="Invalid reference image."), 400
+    uid = session["uid"]
+    job_id = secrets.token_urlsafe(24)
+    with video_lock:
+        if any(j["uid"] == uid and j["status"] == "pending" for j in video_jobs.values()):
+            return jsonify(error="A video is already generating."), 409
+        if len(video_jobs) >= 100:
+            for key in list(video_jobs):
+                if video_jobs[key]["status"] != "pending":
+                    del video_jobs[key]
+                    break
+        video_jobs[job_id] = {"uid":uid, "status":"pending"}
+
+    @copy_current_request_context
+    def generate():
+        try:
+            parts = [{"type":"text", "text":prompt + "\nUse ambient sound effects only. Do not add music."}]
+            if reference:
+                parts.append(reference)
+            result = gemini_request(
+                "https://generativelanguage.googleapis.com/v1beta/interactions",
+                {"model":os.environ.get("GEMINI_VIDEO_MODEL", "gemini-omni-1.2-flash"), "input":parts},
+                "2026-05-20")
+            for step in reversed(result.get("steps", [])):
+                if step.get("type") != "model_output":
+                    continue
+                for item in reversed(step.get("content", [])):
+                    if item.get("type") == "video" and item.get("data"):
+                        asset = save_asset("Zivra-Video.mp4", "video/mp4", base64.b64decode(item["data"]))
+                        with video_lock:
+                            video_jobs[job_id].update(status="done", asset=asset.get_json())
+                        return
+            raise ValueError("No video returned.")
+        except HTTPError as error:
+            message = f"Video API HTTP {error.code}. Check model access and billing."
+        except (URLError, TimeoutError, ValueError, KeyError):
+            message = "Video generation failed. Check model access and quota."
+        except Exception:
+            app.logger.exception("Video generation failed")
+            message = "Video generation failed."
+        with video_lock:
+            video_jobs[job_id].update(status="error", error=message)
+
+    threading.Thread(target=generate, daemon=True).start()
+    return jsonify(id=job_id, status="pending")
+
+
+@app.get("/video-job/<job_id>")
+def video_job(job_id):
+    if not session.get("uid"):
+        return jsonify(error="Please log in."), 401
+    with video_lock:
+        job = video_jobs.get(job_id)
+        if not job or job["uid"] != session["uid"]:
+            return jsonify(error="Job unavailable. Refresh your studio library."), 404
+        return jsonify({k:v for k,v in job.items() if k != "uid"})
+
+
 @app.post("/tools/image")
 def create_image():
     if not session.get("uid"):
@@ -172,9 +260,13 @@ def create_image():
         if os.environ.get("ENABLE_PAID_IMAGES") != "1":
             return jsonify(error="Paid image generation is disabled by the owner."), 403
         model = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-nano-banana-3")
+        parts = [{"type":"text", "text":prompt}]
+        reference = reference_part(data.get("reference"))
+        if reference:
+            parts.append(reference)
         result = gemini_request(
             "https://generativelanguage.googleapis.com/v1beta/interactions",
-            {"model":model, "input":[{"type":"text", "text":prompt}]}, "2026-05-20")
+            {"model":model, "input":parts}, "2026-05-20")
         for step in reversed(result.get("steps", [])):
             if step.get("type") != "model_output":
                 continue

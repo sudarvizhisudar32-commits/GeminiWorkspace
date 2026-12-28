@@ -8,6 +8,7 @@ HTML = r"""
 <meta name="description" content="Zivra AI is a personal AI workspace for chat, document analysis, PowerPoint presentations and creative tools.">
 __SEARCH_CONSOLE_META__
 <style>
+/* Workspace styling */
 :root{color-scheme:dark;--bg:#0c1223;--panel:#141d31;--card:#1b263d;--line:#30405d;--text:#eef2ff;--muted:#a7b5d0;--accent:#a698ff;--hover:#273550;--grad:linear-gradient(135deg,#7563e9,#467de0)}
 html[data-theme=light]{color-scheme:light;--bg:#f2f5fc;--panel:#e7edf8;--card:#fff;--line:#ced8e8;--text:#202b42;--muted:#52627b;--accent:#5443bb;--hover:#dbe4f5}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -196,6 +197,25 @@ textarea::placeholder { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Floating workspace surfaces */
+body{background:radial-gradient(ellipse at 80% 0%,#6351b944,transparent 40%),radial-gradient(ellipse at 10% 90%,#147d8530,transparent 40%),var(--bg)}
+aside{margin:12px 0 12px 12px;border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 35px #0002}
+header{margin:12px 14px 0;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:0 8px 28px #0002;backdrop-filter:blur(18px)}
+.composer{border-radius:25px;box-shadow:0 12px 45px #0003;border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.suggestions button,.tool-tabs button{border-radius:16px;transition:background .18s,transform .18s}
+.suggestions button:hover,.tool-tabs button:hover{transform:translateY(-2px)}
+#creativeDialog{width:min(780px,95vw);max-height:90dvh;overflow:auto}
+#creativeDialog .dialog-card{background:radial-gradient(ellipse at 90% 0%,#6654ad38,transparent 45%),var(--panel);padding:24px}
+#creativeDialog .tool-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+#creativeDialog .tool-tabs button{background:var(--card);border:1px solid var(--line)}
+#creativeDialog .tool-tabs button.selected{background:var(--grad);color:white}
+#toolPrompt{min-height:110px;background:var(--card);border:1px solid var(--line);margin:5px 0 12px}
+#assetList{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+#assetList .asset-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;overflow:hidden}
+#assetList .asset-row img,#assetList .asset-row video{width:100%;height:115px;object-fit:cover;border-radius:10px}
+#referencePreview{max-width:140px;max-height:100px;border-radius:10px}
+@media(max-width:720px){aside{margin:0;border-radius:0}header{margin:6px 6px 0;padding:10px}#creativeDialog .dialog-card{padding:16px}}
 </style>
 </head>
 <body>
@@ -226,7 +246,7 @@ textarea::placeholder { color: var(--muted); }
 <div id="scroll"><div id="messages"></div></div>
 <div class="compose-area"><form id="chatForm" class="composer">
 <div id="preview"></div>
-<textarea id="prompt" rows="2" placeholder="Message Gemini…"></textarea>
+<textarea id="prompt" rows="2" placeholder="Message Zivra AI…"></textarea>
 <div class="actions">
 <button type="button" id="attach" title="Upload files">📎</button>
 <input id="file" type="file" multiple hidden accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.docx,.xlsx">
@@ -240,8 +260,10 @@ textarea::placeholder { color: var(--muted); }
 <div class="row"><h2 style="margin:0;flex:1">✦ Creative Studio</h2><button id="closeStudio">✕</button></div>
 <div class="tool-tabs">
 <button data-tool="image" class="selected">🎨 Image</button>
+<button data-tool="video">🎬 Video</button>
 <button data-tool="ppt">📊 PowerPoint</button>
 <button data-tool="audio">🎵 Music</button>
+<button data-tool="spotify">🟢 Spotify</button>
 </div>
 <div id="generatePanel">
 <textarea id="toolPrompt" placeholder="Describe the image you want..."></textarea>
@@ -252,6 +274,12 @@ textarea::placeholder { color: var(--muted); }
 <option value="photo" id="paidImageOption" hidden>AI image (paid API)</option>
 </select></label>
 </div>
+<div id="referenceOptions">
+<label for="referenceFile" class="muted">Reference image (optional)</label>
+<input id="referenceFile" type="file" accept="image/png,image/jpeg,image/webp">
+<img id="referencePreview" alt="Reference preview" hidden>
+<button id="clearReference" type="button" hidden>Remove reference</button>
+</div>
 <div id="slideOptions" hidden><label>Slides <input id="slideCount" type="number" min="3" max="12" value="6" style="width:75px"></label></div>
 <p class="muted" id="toolHint">Vector poster uses the text model quota.</p>
 <button id="runTool" class="primary">Generate poster</button>
@@ -261,6 +289,13 @@ textarea::placeholder { color: var(--muted); }
 <button id="addMusic" class="primary">＋ Add songs</button>
 <input id="musicFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden>
 <div id="playlist"></div>
+</div>
+<div id="spotifyPanel" hidden>
+<p class="muted">Search for songs or artists and open the results in Spotify.</p>
+<label for="spotifyQuery">Song or artist</label>
+<input id="spotifyQuery" placeholder="Enter a song or artist" maxlength="150" style="width:100%;margin:8px 0">
+<a id="spotifyLink" class="primary" href="https://open.spotify.com/" rel="noopener" target="_blank" style="display:inline-block;text-decoration:none">Open Spotify ↗</a>
+<p class="muted">Playback and account requirements are handled by Spotify.</p>
 </div>
 <p id="studioStatus" class="muted" role="status"></p>
 <div id="assetList"></div>
@@ -486,17 +521,21 @@ function selectTool(tool){
  studioTool=tool;
  $("imageMode").value="poster";
  document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("selected",b.dataset.tool===tool));
- $("generatePanel").hidden=tool==="audio";$("audioPanel").hidden=tool!=="audio";
- $("slideOptions").hidden=tool!=="ppt";$("assetList").hidden=tool==="audio";
+ $("generatePanel").hidden=tool==="audio"||tool==="spotify";$("audioPanel").hidden=tool!=="audio";
+ $("spotifyPanel").hidden=tool!=="spotify";
+ $("slideOptions").hidden=tool!=="ppt";$("assetList").hidden=tool==="audio"||tool==="spotify";
  $("imageOptions").hidden=tool!=="image";
- $("toolPrompt").placeholder=tool==="ppt"?"Presentation topic and audience...":"Describe the image you want...";
- $("runTool").textContent=tool==="ppt"?"Generate PowerPoint":"Generate poster";
- $("toolHint").textContent=tool==="ppt"?"Create a downloadable .pptx presentation.":"Vector poster uses the text model quota.";
+ $("referenceOptions").hidden=tool!=="image"&&tool!=="video";
+ $("toolPrompt").placeholder=tool==="ppt"?"Presentation topic and audience...":tool==="video"?"Describe the scene, motion, camera and sound...":"Describe the image, composition, colors and style...";
+ $("runTool").textContent=tool==="ppt"?"Generate PowerPoint":tool==="video"?"Generate video":"Generate image";
+ $("toolHint").textContent=tool==="ppt"?"Create a downloadable .pptx presentation.":tool==="video"?"Video generation requires paid API access.":"Choose AI image for detailed generation when enabled.";
  $("studioStatus").textContent="";
 }
 function assetRow(asset,first=false){
  const row=document.createElement("div");row.className="asset-row";
- if(asset.mime.startsWith("image/")){
+ if(asset.mime.startsWith("video/")){
+  const video=document.createElement("video");video.src="/asset/"+asset.id;video.controls=true;row.append(video);
+ }else if(asset.mime.startsWith("image/")){
   const img=document.createElement("img");img.src="/asset/"+asset.id;img.alt="Generated image";row.append(img);
  }else{const icon=document.createElement("span");icon.textContent="📊";row.append(icon)}
  const name=document.createElement("span");name.textContent=asset.name;
@@ -509,7 +548,7 @@ async function refreshAssets(){
 }
 $("creativeTools").onclick=()=>{
  selectTool("image");$("creativeDialog").showModal();refreshAssets();
- api("/capabilities").then(c=>{$("paidImageOption").hidden=!c.paidImages}).catch(()=>{});
+ api("/capabilities").then(c=>{$("paidImageOption").hidden=!c.paidImages;if(c.paidImages){$("imageMode").value="photo";$("imageMode").onchange()}}).catch(()=>{});
 };
 $("imageMode").onchange=()=>{
  const paid=$("imageMode").value==="photo";
@@ -518,12 +557,45 @@ $("imageMode").onchange=()=>{
 };
 $("closeStudio").onclick=()=>$("creativeDialog").close();
 document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));
+function updateSpotifyLink(){
+ const query=$("spotifyQuery").value.trim();
+ $("spotifyLink").href=query?"https://open.spotify.com/search/"+encodeURIComponent(query):"https://open.spotify.com/";
+ if(/; wv\)/.test(navigator.userAgent))$("spotifyLink").target="_self";
+}
+$("spotifyQuery").oninput=updateSpotifyLink;
+$("spotifyQuery").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();updateSpotifyLink();$("spotifyLink").click()}};
+let referenceUrl="";
+function clearReference(){
+ $("referenceFile").value="";$("referencePreview").hidden=true;$("clearReference").hidden=true;
+ if(referenceUrl)URL.revokeObjectURL(referenceUrl);referenceUrl="";
+}
+$("clearReference").onclick=clearReference;
+$("referenceFile").onchange=()=>{
+ if(referenceUrl)URL.revokeObjectURL(referenceUrl);
+ const f=$("referenceFile").files[0];if(!f){clearReference();return}
+ if(f.size>5*1024*1024){clearReference();notify("Reference must be under 5 MB.");return}
+ referenceUrl=URL.createObjectURL(f);$("referencePreview").src=referenceUrl;
+ $("referencePreview").hidden=false;$("clearReference").hidden=false;
+};
+async function readReference(){
+ const f=$("referenceFile").files[0];if(!f||studioTool==="ppt")return null;
+ const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(",")[1]);r.onerror=reject;r.readAsDataURL(f)});
+ return {type:"image",mime_type:f.type,data};
+}
 $("runTool").onclick=async()=>{
  const prompt=$("toolPrompt").value.trim();if(!prompt)return;
- const tool=studioTool;if(tool==="audio")return;
+ const tool=studioTool;if(tool==="audio"||tool==="spotify")return;
  $("runTool").disabled=true;$("studioStatus").textContent="Generating…";
  try{
-  const a=await api("/tools/"+tool,{prompt,count:Number($("slideCount").value),mode:$("imageMode").value});
+  const ref=await readReference();
+  let a=await api("/tools/"+tool,{prompt,count:Number($("slideCount").value),mode:$("imageMode").value,reference:ref});
+  if(tool==="video"){
+   for(let i=0;i<150&&a.status==="pending";i++){
+    await new Promise(r=>setTimeout(r,4000));a=await api("/video-job/"+a.id);
+   }
+   if(a.status!=="done")throw Error(a.error||"Video is still processing. Refresh later.");
+   a=a.asset;
+  }
   assetRow(a,true);$("studioStatus").textContent="Ready to download.";
  }catch(e){$("studioStatus").textContent=e.message}
  finally{$("runTool").disabled=false}
