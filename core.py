@@ -1392,6 +1392,12 @@ function openSheet(){
  tab=row=col=0;undo=[];render();$("sheetDialog").showModal();
 }
 window.openSeyonSheet=openSheet;
+// Connect the existing Creative Studio Spreadsheet button to the existing sheet dialog.
+// Keep the current UI, styles, workbook logic and other Studio tools unchanged.
+$("openSpreadsheet").onclick=()=>{
+ $("creativeDialog").close();
+ openSheet();
+};
 $("closeSheet").onclick=()=>$("sheetDialog").close();
 $("sheetFormula").onchange=()=>{
  const v=$("sheetFormula").value;commit(row,col,v);
