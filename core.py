@@ -414,6 +414,93 @@ body,input,button,textarea,select{font-family:"Inter","Segoe UI Variable","Segoe
 .shopping-links small{width:100%;color:var(--muted)}
 .shopping-links a{color:var(--accent);border:1px solid var(--line);padding:6px 10px;border-radius:12px;text-decoration:none}
 @media(max-width:760px){.voice-controls{width:100%}.compose-area .actions .primary{margin-left:auto}}
+
+#sheetDialog{width:min(1200px,98vw);max-width:98vw;max-height:94dvh}
+.sheet-shell{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.sheet-heading,.sheet-toolbar,.sheet-formula,.sheet-bottom,#sheetTabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sheet-heading{justify-content:space-between}.sheet-heading h2{margin:2px 0}.sheet-heading small{color:var(--muted);letter-spacing:1px}
+.sheet-toolbar button,.sheet-bottom button,.sheet-heading button{background:var(--panel);border:1px solid var(--line);padding:8px 12px}
+.sheet-formula{background:var(--panel);padding:6px 10px;border-radius:12px}
+#sheetAddress{min-width:42px;font-weight:650}#sheetFormula{flex:1;min-width:120px;border:1px solid var(--line);padding:8px}
+.sheet-grid{height:min(58dvh,600px);overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.sheet-grid table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+.sheet-grid th,.sheet-grid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
+.sheet-grid th{background:var(--panel);color:var(--muted);font-weight:600;font-size:12px;min-width:38px;height:27px;position:sticky;left:0;z-index:1}
+.sheet-grid tr:first-child th{top:0;z-index:2;min-width:112px}
+.sheet-grid tr:first-child th:first-child{min-width:38px;z-index:3}
+.sheet-grid td input{display:block;width:112px;height:29px;padding:4px 7px;border:0;border-radius:0;background:var(--card);color:var(--text);font:14px system-ui}
+.sheet-grid td.cell-selected input,.sheet-grid td input:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.sheet-bottom button.sheet-active{background:var(--hover);color:var(--accent)}
+#sheetStatus{margin:0}
+@media(max-width:760px){.sheet-shell{padding:10px}.sheet-grid{height:50dvh}.sheet-toolbar{gap:4px}}
+#cameraDialog{width:min(520px,95vw)}
+.camera-card video{width:100%;max-height:50dvh;object-fit:contain;background:var(--bg);border-radius:14px;margin-top:12px}
+.sheet-tools summary{cursor:pointer;color:var(--accent);font-weight:600}
+.sheet-tools .sheet-toolbar{padding:8px 0}
+.sheet-tools input[type=color]{width:32px;height:28px;padding:2px;margin:0;vertical-align:middle}
+.sheet-tools select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:7px;border-radius:8px}
+#sheetChartArea canvas{width:100%;max-height:270px;object-fit:contain;border-radius:12px}
+
+/* Premium workspace */
+#prompt,#prompt:focus,#prompt:focus-visible{
+ border:0!important;outline:0!important;box-shadow:none!important;resize:none;background:transparent
+}
+.composer{border:1px solid var(--line);isolation:isolate}
+.composer:focus-within{border-color:#72c7b8;box-shadow:0 0 0 2px #72c7b824,0 0 22px #d99bb22a}
+.composer:focus-within::before{
+ content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:-1;
+ background:linear-gradient(110deg,#43b6a5,#f2c6d4,#43b6a5);
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+ mask-composite:exclude
+}
+#app.is-busy .composer{animation:composerPulse 2.4s ease-in-out infinite}
+@keyframes composerPulse{50%{box-shadow:0 0 20px #d99bb23a}}
+#scroll{background-image:var(--chat-wallpaper,none);background-size:cover;background-position:center}
+html[data-palette=lavender]{
+ --accent:#c4b5fd;--hover:#38334f;--grad:linear-gradient(135deg,#d7c8ff,#a99bff)
+}
+html[data-palette=lavender][data-theme=dark]{
+ --bg:#171828;--panel:#212338;--card:#292c43;--line:#3c405a;--text:#f0efff;--muted:#adb1cc
+}
+html[data-palette=lavender][data-theme=light]{--accent:#6045a0;--hover:#e9e0ff;--grad:linear-gradient(135deg,#ddd0ff,#b8a5f0)}
+html[data-palette=pearl][data-theme=dark]{
+ --bg:#202329;--panel:#292d34;--card:#313740;--line:#464d56;--accent:#a9d7cf;--hover:#354b4b;--grad:linear-gradient(135deg,#b8e2d7,#9bc5bc)
+}
+html[data-palette=pearl][data-theme=light]{
+ --bg:#faf9f7;--panel:#f0eeea;--card:#fff;--line:#dedbd5;--text:#26282a;--muted:#61676c;
+ --accent:#347d79;--hover:#dcece7;--grad:linear-gradient(135deg,#c5e5dc,#a6d2c7)
+}
+.appearance-tools label{display:block;margin:10px 0;color:var(--text);font-size:14px}
+.appearance-tools select,.appearance-tools input[type=range]{width:100%;margin-top:6px}
+.appearance-tools button,#focusMode{border:1px solid var(--line);background:var(--panel);border-radius:12px}
+#focusMode{padding:8px 11px;color:var(--muted)}
+body.focus-mode #side,body.focus-mode #sideBackdrop{display:none!important}
+body.focus-mode #focusMode{color:var(--accent);background:var(--hover)}
+body.focus-mode #messages,body.focus-mode .composer{max-width:880px}
+#creativeDialog .dialog-card{box-shadow:0 24px 80px #0005}
+#creativeDialog .tool-tabs button:hover,.suggestions button:hover{transform:none;border-color:var(--accent)}
+@media(prefers-reduced-motion:reduce){#app.is-busy .composer{animation:none}}
+
+/* Studio detail styling */
+#creativeDialog .dialog-card{padding:26px;background:var(--card)}
+.studio-title{flex:1}
+.studio-title small{font-size:10px;font-weight:700;letter-spacing:1.6px;color:var(--muted)}
+.studio-title h2{margin:3px 0 0;font-size:26px;letter-spacing:-.9px}
+#closeStudio{width:36px;height:36px;border:1px solid var(--line);border-radius:12px}
+.studio-icon{width:18px;height:18px;flex-shrink:0}
+#creativeDialog .tool-tabs button{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+.studio-field-label{display:block;font-size:14px;font-weight:650;margin:12px 0 7px;color:var(--text)}
+.studio-field-label small{font-size:12px;font-weight:400;color:var(--muted);margin-left:4px}
+#creativeDialog #toolPrompt{padding:14px;min-height:105px;line-height:1.55;border-radius:15px}
+.reference-drop{display:flex;align-items:center;gap:12px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--panel);cursor:pointer}
+.reference-drop:hover{border-color:var(--accent)}
+.reference-plus{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--hover);color:var(--accent);font-size:22px}
+.reference-drop strong,.reference-drop small{display:block}
+.reference-drop small{color:var(--muted);font-size:12px;margin-top:3px}
+#referenceName:empty{display:none}
+#creativeDialog #runTool{padding:11px 18px;border-radius:13px}
+#assetList:not(:empty)::before{content:"Recent creations";grid-column:1/-1;color:var(--muted);font-size:13px;font-weight:650}
+@media(max-width:760px){#creativeDialog .dialog-card{padding:16px}.studio-title h2{font-size:22px}}
 </style>
 </head>
 <body><svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="ico-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol><symbol id="ico-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 13 7-7a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l9-9m-6 12 8-8"/></symbol><symbol id="ico-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1m-6 7v3m-4 0h8"/></symbol><symbol id="ico-studio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol><symbol id="ico-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 5 8 0M8 9h.1M16 9h.1"/></symbol><symbol id="ico-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></symbol></svg>
@@ -441,7 +528,7 @@ body,input,button,textarea,select{font-family:"Inter","Segoe UI Variable","Segoe
 </aside>
 <main>
 <header><button id="menu" aria-label="Toggle sidebar"><svg class="ui-icon" aria-hidden="true"><use href="#ico-menu"></use></svg></button><div class="header-title"><strong>Seyon Assistant</strong><small>WORKSPACE</small></div>
-<button id="bell" aria-label="Notifications" title="Notifications">🔔<span id="bellCount" hidden>0</span></button><span class="badge">✦ AI</span><button id="creativeTools" title="Creative tools"><svg class="ui-icon" aria-hidden="true"><use href="#ico-studio"></use></svg> Studio</button><button id="theme" title="Toggle light and dark mode" aria-label="Toggle appearance"><svg class="ui-icon" aria-hidden="true"><use href="#ico-sun"></use></svg></button></header>
+<button id="focusMode" title="Focus mode" aria-label="Toggle focus mode" aria-pressed="false">Focus</button><button id="bell" aria-label="Notifications" title="Notifications">🔔<span id="bellCount" hidden>0</span></button><span class="badge">✦ AI</span><button id="creativeTools" title="Creative tools"><svg class="ui-icon" aria-hidden="true"><use href="#ico-studio"></use></svg> Studio</button><button id="theme" title="Toggle light and dark mode" aria-label="Toggle appearance"><svg class="ui-icon" aria-hidden="true"><use href="#ico-sun"></use></svg></button></header>
 <div id="scroll"><div id="messages"></div></div>
 <div class="compose-area"><form id="chatForm" class="composer">
 <div id="preview"></div>
@@ -449,6 +536,7 @@ body,input,button,textarea,select{font-family:"Inter","Segoe UI Variable","Segoe
 <div class="actions">
 <div class="voice-controls"><select id="replyLanguage" aria-label="Reply language"><option value="auto">Auto language</option><option value="ta">Tamil</option><option value="tanglish">Tanglish</option><option value="en">English</option><option value="hi">Hindi</option><option value="te">Telugu</option><option value="ml">Malayalam</option><option value="kn">Kannada</option></select>
 <button type="button" id="voiceToggle" aria-pressed="false" title="Read replies aloud">Read aloud: off</button></div>
+<button type="button" id="cameraBtn" title="Camera" aria-label="Camera">📷</button>
 <button type="button" id="attach" title="Upload files" aria-label="Upload files"><svg class="ui-icon" aria-hidden="true"><use href="#ico-clip"></use></svg></button>
 <input id="file" type="file" multiple hidden accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.docx,.xlsx">
 <button type="button" id="emojiBtn" title="Emoji" aria-label="Emoji"><svg class="ui-icon" aria-hidden="true"><use href="#ico-smile"></use></svg></button>
@@ -458,15 +546,17 @@ body,input,button,textarea,select{font-family:"Inter","Segoe UI Variable","Segoe
 </form><div class="foot">AI can make mistakes. Messages and attached files are sent to the AI service for processing.</div></div>
 </main></section>
 <dialog id="creativeDialog"><div class="dialog-card">
-<div class="row"><h2 style="margin:0;flex:1">✦ Creative Studio</h2><button id="closeStudio">✕</button></div>
+<div class="row"><div class="studio-title"><small>SEYON WORKSPACE</small><h2>Creative Studio</h2></div><button id="closeStudio">✕</button></div>
 <div class="tool-tabs">
-<button data-tool="image" class="selected">🎨 Image</button>
-<button data-tool="video">🎬 Video</button>
-<button data-tool="ppt">📊 PowerPoint</button>
-<button data-tool="audio">🎵 Music</button>
-<button data-tool="spotify">🟢 Spotify</button>
+<button data-tool="image" class="selected"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg><span>Image</span></button>
+<button data-tool="video"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg><span>Video</span></button>
+<button id="openSpreadsheet"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 4v16"/></svg><span>Spreadsheet</span></button>
+<button data-tool="ppt"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8M7 9h7"/></svg><span>PowerPoint</span></button>
+<button data-tool="audio"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-3v12M9 9l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/></svg><span>Music</span></button>
+<button data-tool="spotify"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7 10q5-3 10 0m-9 3q4-2 8 0m-7 3q3-1 6 0"/></svg><span>Spotify</span></button>
 </div>
 <div id="generatePanel">
+<label class="studio-field-label" for="toolPrompt">Creation prompt</label>
 <textarea id="toolPrompt" placeholder="Describe the image you want..."></textarea>
 <div id="imageOptions">
 <label class="muted">Image style
@@ -477,8 +567,10 @@ body,input,button,textarea,select{font-family:"Inter","Segoe UI Variable","Segoe
 </select></label>
 </div>
 <div id="referenceOptions">
-<label for="referenceFile" class="muted">Reference image (optional)</label>
-<input id="referenceFile" type="file" accept="image/png,image/jpeg,image/webp">
+<span class="studio-field-label">Reference image <small>Optional</small></span>
+<label for="referenceFile" class="reference-drop"><span class="reference-plus">+</span><span><strong>Choose a photo</strong><small>PNG, JPG or WebP · up to 5 MB</small></span></label>
+<input id="referenceFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<span id="referenceName" class="muted"></span>
 <img id="referencePreview" alt="Reference preview" hidden>
 <button id="clearReference" type="button" hidden>Remove reference</button>
 </div>
@@ -520,6 +612,16 @@ body,input,button,textarea,select{font-family:"Inter","Segoe UI Variable","Segoe
 <div class="settings-head"><h2>Settings</h2><button id="closeSettings" type="button" aria-label="Close settings">✕</button></div>
 <div class="settings-section"><small>PROFILE</small><p id="profileName"></p></div>
 <div class="settings-section"><small>APPEARANCE</small><div class="row"><button type="button" id="lightChoice">Light</button><button type="button" id="darkChoice">Dark</button></div></div>
+<div class="settings-section appearance-tools">
+<small>CHAT APPEARANCE</small>
+<label>Colour palette <select id="paletteChoice"><option value="teal">Midnight teal &amp; pink</option><option value="lavender">Midnight lavender</option><option value="pearl">Pearl</option></select></label>
+<label>Chat wallpaper <select id="wallpaperPreset"><option value="none">Default</option><option value="aurora">Teal aurora</option><option value="rose">Rose dusk</option><option value="photo">My photo</option></select></label>
+<input id="wallpaperFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<button id="wallpaperUpload" type="button">Upload wallpaper</button>
+<label>Wallpaper strength <input id="wallpaperStrength" type="range" min="0" max="75" value="25"></label>
+<div class="row"><button type="button" id="wallpaperReset">Reset background</button></div>
+<p id="appearanceStatus" class="muted" role="status"></p>
+</div>
 <details class="settings-section"><summary>Change password</summary><form id="passwordForm"><input id="oldPassword" type="password" placeholder="Current password" autocomplete="current-password" required>
 <input id="newPassword" type="password" placeholder="New password (8+ characters)" minlength="8" maxlength="128" autocomplete="new-password" required>
 <div class="row"><button class="primary">Change password</button></div>
@@ -535,7 +637,7 @@ async function api(path,data){
  const obj=await r.json();if(!r.ok)throw Error(obj.error||"Request failed");return obj;
 }
 function theme(value){
- document.documentElement.dataset.theme=value;localStorage.setItem("workspaceThemeV2",value);
+ document.documentElement.dataset.theme=value;localStorage.setItem("workspaceThemeV2",value);window.refreshSeyonWallpaper?.();
  $("lightChoice").setAttribute("aria-pressed",String(value==="light"));
  $("darkChoice").setAttribute("aria-pressed",String(value==="dark"));
 }
@@ -558,7 +660,7 @@ $("menu").onclick=()=>{
 $("sideBackdrop").onclick=()=>toggleSide(false);
 function closeSide(){if(mobile())toggleSide(false)}
 function scrollEnd(){$("scroll").scrollTop=$("scroll").scrollHeight}
-function setBusy(value){busy=value;$("send").disabled=value;$("newChat").disabled=value;$("prompt").disabled=value}
+function setBusy(value){busy=value;$("app").classList.toggle("is-busy",value);$("send").disabled=value;$("newChat").disabled=value;$("prompt").disabled=value}
 async function refreshThreads(){threads=(await api("/threads")).threads;renderThreads()}
 function renderThreads(){
  const list=$("threads");list.replaceChildren();const q=$("search").value.toLowerCase();
@@ -802,7 +904,7 @@ $("mic").onclick=()=>{
  try{recognition.start();$("mic").textContent="⏹"}catch{recognition=null;notify("Could not start microphone")}
 };
 async function showApp(name){
- username=name;updateBell();$("accountName").textContent=name;$("profileName").textContent=name;
+ username=name;window.applySeyonAppearance?.();updateBell();$("accountName").textContent=name;$("profileName").textContent=name;
  $("auth").hidden=true;$("app").hidden=false;
  const saved=localStorage.getItem("zivraLastChat:"+username);
  newChat();await refreshThreads();
@@ -964,13 +1066,14 @@ async function makeMotionClip(caption,file){
 }
 let referenceUrl="";
 function clearReference(){
- $("referenceFile").value="";$("referencePreview").hidden=true;$("clearReference").hidden=true;
+ $("referenceFile").value="";$("referenceName").textContent="";$("referencePreview").hidden=true;$("clearReference").hidden=true;
  if(referenceUrl)URL.revokeObjectURL(referenceUrl);referenceUrl="";
 }
 $("clearReference").onclick=clearReference;
 $("referenceFile").onchange=()=>{
  if(referenceUrl)URL.revokeObjectURL(referenceUrl);
  const f=$("referenceFile").files[0];if(!f){clearReference();return}
+ $("referenceName").textContent=f.name;
  if(f.size>5*1024*1024){clearReference();notify("Reference must be under 5 MB.");return}
  referenceUrl=URL.createObjectURL(f);$("referencePreview").src=referenceUrl;
  $("referencePreview").hidden=false;$("clearReference").hidden=false;
@@ -1031,6 +1134,552 @@ $("audioPlayer").onended=()=>playTrack(trackIndex+1);
 $("stopMusic").onclick=()=>{$("audioPlayer").pause();$("miniPlayer").hidden=true};
 (async()=>{try{const r=await api("/me");await showApp(r.username)}catch{}})();
 </script>
+<dialog id="sheetDialog">
+<div class="sheet-shell">
+ <div class="sheet-heading"><div><small>SEYON WORKSPACE</small><h2>Spreadsheet</h2></div><button id="closeSheet" aria-label="Close spreadsheet">Close</button></div>
+ <div class="sheet-toolbar">
+  <button id="sheetImport">Import CSV / XLSX</button>
+  <input type="file" id="sheetFile" accept=".csv,.xlsx" hidden>
+  <button id="sheetExport">Export XLSX</button><button id="sheetCsv">Export CSV</button>
+  <button id="sheetAsk">Ask Seyon</button><button id="sheetUndo">Undo</button><button id="sheetRows">+ Rows</button><button id="sheetCols">+ Columns</button>
+ </div>
+ <details class="sheet-tools">
+  <summary>Format, charts &amp; pivot</summary>
+  <div class="sheet-toolbar">
+   <label>Range <input id="sheetRange" placeholder="A1:B10" style="width:95px"></label>
+   <label>Fill <input id="sheetFill" type="color" value="#f2c6d4"></label>
+   <label>Text <input id="sheetTextColor" type="color" value="#202020"></label>
+   <button id="sheetFormat">Apply format</button><button id="sheetBold">Bold</button>
+   <button id="sheetBorder">Border</button><button id="sheetClearFormat">Clear format</button>
+   <button id="sheetChart">Bar chart</button>
+   <select id="pivotMode" aria-label="Pivot calculation"><option>SUM</option><option>COUNT</option><option>AVERAGE</option></select>
+   <button id="sheetPivot">Pivot summary</button>
+  </div>
+  <div id="sheetChartArea" hidden><canvas id="sheetChartCanvas" width="760" height="330"></canvas></div>
+  <p class="muted">Charts and pivot summaries use the first column as labels and the second as values.</p>
+ </details>
+ <div class="sheet-formula"><span id="sheetAddress">A1</span><span>fx</span><input id="sheetFormula" aria-label="Cell value or formula" placeholder="Enter value or formula, e.g. =SUM(A1:A5)"></div>
+ <div id="sheetGrid" class="sheet-grid" tabindex="-1"></div>
+ <div class="sheet-bottom"><div id="sheetTabs"></div><button id="sheetAddTab">+ Sheet</button><button id="sheetRename">Rename</button></div>
+ <p class="muted">Up to 10 sheets, 200 rows and 26 columns per sheet. Basic cell formatting is imported. Existing charts are not imported.</p>
+ <p id="sheetStatus" class="muted" role="status">Saved in this browser.</p>
+</div>
+</dialog>
+<script>
+(function(){
+const $=id=>document.getElementById(id),MAXR=200,MAXC=26;
+let book=null,tab=0,row=0,col=0,undo=[],owner="";
+const letter=c=>String.fromCharCode(65+c);
+const address=(r,c)=>letter(c)+(r+1);
+const emptySheet=name=>({name,rows:30,cols:12,cells:{}});
+const fresh=()=>({sheets:[emptySheet("Sheet 1")]});
+const sheet=()=>book.sheets[tab];
+const key=(r,c)=>address(r,c);
+const raw=(r,c)=>sheet().cells[key(r,c)]||"";
+function status(s){$("sheetStatus").textContent=s}
+function storageKey(){return "seyonWorkbook:"+owner}
+function save(){
+ try{localStorage.setItem(storageKey(),JSON.stringify(book));status("Saved in this browser.")}
+ catch(e){status("Browser storage is full. Export your workbook to keep a copy.")}
+}
+function snapshot(){undo.push(JSON.stringify(book));if(undo.length>30)undo.shift()}
+function parseRef(ref){
+ const m=/^([A-Z])(\d+)$/.exec(ref);
+ if(!m)return null;const r=Number(m[2])-1,c=m[1].charCodeAt(0)-65;
+ return r>=0&&r<MAXR&&c>=0&&c<MAXC?[r,c]:null;
+}
+function numberAt(r,c,seen){
+ const v=raw(r,c);if(!v)return 0;
+ if(v.startsWith("=")){const n=calculate(v,seen);if(typeof n!=="number")throw Error("formula");return n}
+ const n=Number(v);return Number.isFinite(n)?n:0;
+}
+function calculate(formula,seen=new Set()){
+ const t=formula.slice(1).toUpperCase().match(/[A-Z]+\d*|\d*\.?\d+|<=|>=|<>|[()+\-*/,:=<>]/g)||[];
+ if(t.join("")!==formula.slice(1).toUpperCase().replace(/\s/g,""))return "#ERROR!";
+ let i=0;
+ function refValue(token){
+  const ref=parseRef(token);if(!ref)throw Error();
+  if(seen.has(token))throw Error();
+  const next=new Set(seen);next.add(token);
+  return numberAt(ref[0],ref[1],next);
+ }
+ function atom(){
+  const token=t[i++];
+  if(token==="-")return -atom();
+  if(token==="+")return atom();
+  if(token==="("){const n=expr();if(t[i++]!==")")throw Error();return n}
+  if(/^\d*\.?\d+$/.test(token||""))return Number(token);
+  if(parseRef(token||""))return refValue(token);
+  if(["SUM","AVERAGE","MIN","MAX","COUNT","COUNTA","ROUND","ABS","IF"].includes(token)){
+   if(t[i++]!=="(")throw Error();const values=[];let counta=0;
+   if(t[i]!==")")while(i<t.length){
+    if(parseRef(t[i]||"")&&t[i+1]===":"){
+     const a=parseRef(t[i]);i+=2;const b=parseRef(t[i++]);if(!b)throw Error();
+     for(let r=Math.min(a[0],b[0]);r<=Math.max(a[0],b[0]);r++)
+      for(let c=Math.min(a[1],b[1]);c<=Math.max(a[1],b[1]);c++){
+       const v=raw(r,c),ref=key(r,c);
+       if(seen.has(ref))throw Error();
+       if(v!=="")counta++;
+       if(v!==""&&(v.startsWith("=")||Number.isFinite(Number(v))))values.push(numberAt(r,c,new Set(seen).add(ref)));
+      }
+    }else {values.push(compare());counta++}
+    if(t[i]!==",")break;i++;
+   }
+   if(t[i++]!==")")throw Error();
+   if(token==="COUNT")return values.length;
+   if(token==="COUNTA")return counta;
+   if(token==="ABS")return Math.abs(values[0]);
+   if(token==="ROUND"){const f=10**Math.max(-10,Math.min(10,values[1]||0));return Math.round(values[0]*f)/f}
+   if(token==="IF")return values[0]?values[1]:(values[2]||0);
+   if(token==="SUM")return values.reduce((a,b)=>a+b,0);
+   if(!values.length)return 0;
+   if(token==="AVERAGE")return values.reduce((a,b)=>a+b,0)/values.length;
+   return token==="MIN"?Math.min(...values):Math.max(...values);
+  }
+  throw Error();
+ }
+ function term(){let n=atom();while(t[i]==="*"||t[i]==="/"){const op=t[i++],v=atom();n=op==="*"?n*v:n/v}return n}
+ function expr(){let n=term();while(t[i]==="+"||t[i]==="-"){const op=t[i++],v=term();n=op==="+"?n+v:n-v}return n}
+ function compare(){let n=expr();if(["=","<",">","<=",">=","<>"].includes(t[i])){const op=t[i++],v=expr();return Number(op==="="?n===v:op==="<"?n<v:op===">"?n>v:op==="<="?n<=v:op===">="?n>=v:n!==v)}return n}
+ try{const n=compare();return i===t.length&&Number.isFinite(n)?Math.round(n*1e10)/1e10:"#ERROR!"}catch{return "#ERROR!"}
+}
+function display(r,c){const v=raw(r,c);return v.startsWith("=")?String(calculate(v,new Set([key(r,c)]))):v}
+function applyStyle(el,style={}){
+ el.style.backgroundColor=style.fill||"";
+ el.style.color=style.color||"";
+ el.style.fontWeight=style.bold?"700":"";
+ el.style.border=style.border?"1px solid #87949c":"";
+}
+function rangeBounds(fallback=false){
+ let value=$("sheetRange").value.trim().toUpperCase();
+ if(!value&&fallback){
+  let last=1;for(let r=1;r<sheet().rows;r++)if(raw(r,0)||raw(r,1))last=r;
+  value="A1:B"+(last+1);
+ }
+ if(!value)value=key(row,col);
+ const parts=value.split(":"),a=parseRef(parts[0]),b=parseRef(parts[1]||parts[0]);
+ if(!a||!b||parts.length>2)throw Error("Enter a range like A1:B10.");
+ const bounds=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];
+ if(bounds[2]>=sheet().rows||bounds[3]>=sheet().cols)throw Error("Range is outside the current sheet.");
+ return bounds;
+}
+function formatCells(mode){
+ try{
+  const [r1,c1,r2,c2]=rangeBounds();snapshot();sheet().styles=sheet().styles||{};
+  for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){
+   const k=key(r,c),st=sheet().styles[k]||{};
+   if(mode==="clear")delete sheet().styles[k];
+   else{
+    if(mode==="format"){st.fill=$("sheetFill").value;st.color=$("sheetTextColor").value}
+    if(mode==="bold")st.bold=true;
+    if(mode==="border")st.border=true;
+    sheet().styles[k]=st;
+   }
+  }
+  save();render();status("Cell formatting applied.");
+ }catch(e){status(e.message)}
+}
+$("sheetFormat").onclick=()=>formatCells("format");
+$("sheetBold").onclick=()=>formatCells("bold");
+$("sheetBorder").onclick=()=>formatCells("border");
+$("sheetClearFormat").onclick=()=>formatCells("clear");
+function chartData(){
+ const [r1,c1,r2,c2]=rangeBounds(true);
+ if(c2===c1)throw Error("Choose two columns: labels and values.");
+ const rows=[];
+ for(let r=r1+1;r<=r2;r++){
+  const label=display(r,c1),v=display(r,c1+1),n=Number(v);
+  if(label&&v!==""&&Number.isFinite(n))rows.push([label,n]);
+ }
+ if(!rows.length)throw Error("Add a header row and numeric values below it.");
+ return {bounds:[r1,c1,r2,c1+1],rows};
+}
+$("sheetChart").onclick=()=>{
+ try{
+  const data=chartData(),rows=data.rows.slice(0,20),canvas=$("sheetChartCanvas"),ctx=canvas.getContext("2d");
+  $("sheetChartArea").hidden=false;
+  const w=canvas.width,h=canvas.height,p=38,max=Math.max(...rows.map(x=>Math.abs(x[1])),1);
+  const neg=rows.some(x=>x[1]<0),base=neg?h/2:h-p,scale=(neg?h/2-p:h-2*p)/max;
+  ctx.fillStyle="#172b32";ctx.fillRect(0,0,w,h);ctx.fillStyle="#eaf1f2";ctx.font="15px system-ui";
+  ctx.fillText("Bar chart",p,23);ctx.strokeStyle="#91a8af";ctx.beginPath();ctx.moveTo(p,base);ctx.lineTo(w-p,base);ctx.stroke();
+  const slot=(w-2*p)/rows.length;
+  rows.forEach(([label,n],i)=>{
+   const x=p+i*slot+slot*.15,bw=slot*.7,bh=Math.abs(n)*scale;
+   ctx.fillStyle="#f2c6d4";ctx.fillRect(x,n>=0?base-bh:base,bw,bh);
+   ctx.fillStyle="#eaf1f2";ctx.font="12px system-ui";
+   ctx.fillText(label.slice(0,12),x,h-12,slot-3);
+  });
+  snapshot();sheet().charts=sheet().charts||[];sheet().charts.push(data.bounds);
+  if(sheet().charts.length>10)sheet().charts.shift();
+  save();status("Bar chart added to the workbook. Preview shows up to 20 rows.");
+ }catch(e){status(e.message)}
+};
+$("sheetPivot").onclick=()=>{
+ try{
+  if(book.sheets.length>=10)throw Error("Maximum 10 sheets.");
+  const [r1,c1,r2,c2]=rangeBounds(true);
+  if(c2===c1)throw Error("Choose two columns: labels and values.");
+  const mode=$("pivotMode").value,groups=new Map();
+  for(let r=r1+1;r<=r2;r++){
+   const label=display(r,c1),v=display(r,c1+1);
+   if(!label||v===""||!Number.isFinite(Number(v)))continue;
+   const g=groups.get(label)||[0,0];g[0]+=Number(v);g[1]++;groups.set(label,g);
+  }
+  if(!groups.size)throw Error("No numeric data found below the header.");
+  snapshot();let n=1;while(book.sheets.some(s=>s.name==="Pivot "+n))n++;
+  const out=emptySheet("Pivot "+n);out.cells.A1="Label";out.cells.B1=mode;
+  let r=2;for(const [label,[sum,count]] of groups){
+   if(r>MAXR)break;out.cells["A"+r]=label;out.cells["B"+r]=String(mode==="COUNT"?count:mode==="AVERAGE"?sum/count:sum);r++;
+  }
+  book.sheets.push(out);tab=book.sheets.length-1;row=col=0;save();render();status("Pivot summary created in a new sheet.");
+ }catch(e){status(e.message)}
+};
+function put(r,c,v){
+ if(r<0||c<0||r>=MAXR||c>=MAXC)return;
+ if(v==="")delete sheet().cells[key(r,c)];else sheet().cells[key(r,c)]=String(v).slice(0,4000);
+}
+function commit(r,c,v){
+ if(raw(r,c)===v)return;snapshot();put(r,c,v);save();
+}
+function updateDisplays(){
+ $("sheetGrid").querySelectorAll("input[data-r]").forEach(el=>{
+  if(el!==document.activeElement)el.value=display(+el.dataset.r,+el.dataset.c);
+ });
+}
+function select(r,c){
+ row=r;col=c;$("sheetAddress").textContent=key(r,c);$("sheetFormula").value=raw(r,c);
+ $("sheetGrid").querySelectorAll(".cell-selected").forEach(el=>el.classList.remove("cell-selected"));
+ const el=$("cell-"+key(r,c));if(el)el.classList.add("cell-selected");
+}
+function render(){
+ const grid=$("sheetGrid");grid.replaceChildren();
+ const table=document.createElement("table"),head=document.createElement("tr");
+ head.append(document.createElement("th"));
+ for(let c=0;c<sheet().cols;c++){const th=document.createElement("th");th.textContent=letter(c);head.append(th)}
+ table.append(head);
+ for(let r=0;r<sheet().rows;r++){
+  const tr=document.createElement("tr"),th=document.createElement("th");th.textContent=r+1;tr.append(th);
+  for(let c=0;c<sheet().cols;c++){
+   const td=document.createElement("td"),el=document.createElement("input");
+   el.id="cell-"+key(r,c);el.dataset.r=r;el.dataset.c=c;el.value=display(r,c);el.setAttribute("aria-label",key(r,c));
+   applyStyle(el,sheet().styles?.[key(r,c)]);
+   el.onfocus=()=>{select(r,c);el.value=raw(r,c)};
+   el.onblur=()=>{commit(r,c,el.value);el.value=display(r,c);updateDisplays()};
+   el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.blur();const next=$("cell-"+key(Math.min(r+1,sheet().rows-1),c));if(next)next.focus()}};
+   el.onpaste=e=>{
+    const text=e.clipboardData.getData("text");if(!/[\t\n]/.test(text))return;
+    e.preventDefault();snapshot();
+    text.replace(/\r/g,"").split("\n").filter((line,j,all)=>line!==""||j<all.length-1).forEach((line,dr)=>
+     line.split("\t").forEach((v,dc)=>{if(r+dr<sheet().rows&&c+dc<sheet().cols)put(r+dr,c+dc,v)}));
+    el.value=raw(r,c);save();updateDisplays();$("sheetFormula").value=raw(r,c);
+   };
+   td.append(el);tr.append(td);
+  }
+  table.append(tr);
+ }
+ grid.append(table);row=Math.min(row,sheet().rows-1);col=Math.min(col,sheet().cols-1);select(row,col);
+ const tabs=$("sheetTabs");tabs.replaceChildren();
+ book.sheets.forEach((s,i)=>{
+  const b=document.createElement("button");b.textContent=s.name;b.className=i===tab?"sheet-active":"";
+  b.onclick=()=>{tab=i;row=col=0;render()};tabs.append(b);
+ });
+ $("sheetUndo").disabled=!undo.length;
+}
+function openSheet(){
+ owner=typeof username==="string"?username:"local";
+ try{book=JSON.parse(localStorage.getItem(storageKey())||"null")}catch(e){book=null}
+ if(!book||!Array.isArray(book.sheets)||!book.sheets.length)book=fresh();
+ tab=row=col=0;undo=[];render();$("sheetDialog").showModal();
+}
+window.openSeyonSheet=openSheet;
+$("closeSheet").onclick=()=>$("sheetDialog").close();
+$("sheetFormula").onchange=()=>{
+ const v=$("sheetFormula").value;commit(row,col,v);
+ const el=$("cell-"+key(row,col));if(el)el.value=display(row,col);updateDisplays();
+};
+$("sheetFormula").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("sheetFormula").blur();const el=$("cell-"+key(row,col));if(el)el.focus()}};
+$("sheetUndo").onclick=()=>{if(!undo.length)return;book=JSON.parse(undo.pop());tab=Math.min(tab,book.sheets.length-1);save();render()};
+$("sheetRows").onclick=()=>{if(sheet().rows>=MAXR){status("Maximum 200 rows.");return}snapshot();sheet().rows=Math.min(MAXR,sheet().rows+20);save();render()};
+$("sheetCols").onclick=()=>{if(sheet().cols>=MAXC){status("Maximum 26 columns.");return}snapshot();sheet().cols=Math.min(MAXC,sheet().cols+4);save();render()};
+$("sheetAddTab").onclick=()=>{
+ if(book.sheets.length>=10){status("Maximum 10 sheets.");return}
+ snapshot();let n=1;while(book.sheets.some(s=>s.name==="Sheet "+n))n++;
+ book.sheets.push(emptySheet("Sheet "+n));tab=book.sheets.length-1;row=col=0;save();render();
+};
+$("sheetRename").onclick=()=>{
+ const name=prompt("Sheet name",sheet().name);if(!name||!name.trim())return;
+ const clean=name.trim().replace(/[\\\/?*[\]:]/g," ").slice(0,31);
+ if(!clean||book.sheets.some((s,i)=>i!==tab&&s.name.toLowerCase()===clean.toLowerCase())){status("Choose a unique sheet name.");return}
+ snapshot();sheet().name=clean;save();render();
+};
+function csvParse(text){
+ const rows=[];let line=[],cell="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}
+  else if(ch===","&&!quoted){line.push(cell);cell=""}
+  else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\n")i++;line.push(cell);rows.push(line);line=[];cell=""}
+  else cell+=ch;
+ }
+ if(cell||line.length){line.push(cell);rows.push(line)}return rows;
+}
+function fromRows(name,rows){
+ const s=emptySheet(name.slice(0,31)||"Sheet 1");
+ s.rows=Math.max(30,Math.min(MAXR,rows.length));s.cols=12;
+ for(let r=0;r<Math.min(MAXR,rows.length);r++){
+  s.cols=Math.min(MAXC,Math.max(s.cols,rows[r].length));
+  for(let c=0;c<Math.min(MAXC,rows[r].length);c++)if(rows[r][c]!==null&&rows[r][c]!=="")s.cells[key(r,c)]=String(rows[r][c]).slice(0,4000);
+ }
+ return s;
+}
+$("sheetImport").onclick=()=>$("sheetFile").click();
+$("sheetFile").onchange=async()=>{
+ const f=$("sheetFile").files[0];if(!f)return;
+ try{
+  if(f.size>5*1024*1024)throw Error("File must be under 5 MB.");
+  let incoming;
+  if(f.name.toLowerCase().endsWith(".csv"))incoming={sheets:[fromRows("Imported",csvParse((await f.text()).replace(/^\uFEFF/,"")))]};
+  else{
+   const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(",")[1]);r.onerror=reject;r.readAsDataURL(f)});
+   const response=await fetch("/sheet/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data})});
+   const result=await response.json();if(!response.ok)throw Error(result.error||"Import failed.");
+   incoming={sheets:result.sheets.map(s=>({...fromRows(s.name,s.rows),styles:s.styles||{}}))};
+  }
+  if(!incoming.sheets.length)throw Error("No sheets found.");
+  if(!confirm("Replace this browser's current workbook with the imported file?"))return;
+  snapshot();book=incoming;tab=row=col=0;save();render();
+ }catch(e){status(e.message||"Import failed.")}finally{$("sheetFile").value=""}
+};
+function download(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$("sheetCsv").onclick=()=>{
+ const lines=[];
+ for(let r=0;r<sheet().rows;r++){
+  const cells=[];for(let c=0;c<sheet().cols;c++){
+   let v=raw(r,c);if(/^[=+@\t\r-]/.test(v)&&!v.startsWith("="))v="'"+v;
+   cells.push('"'+v.replace(/"/g,'""')+'"');
+  }lines.push(cells.join(","));
+ }
+ download(new Blob([lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),sheet().name+".csv");
+};
+$("sheetAsk").onclick=()=>{
+ const lines=[];
+ for(let r=0;r<sheet().rows;r++){
+  const cells=[];
+  for(let c=0;c<sheet().cols;c++)cells.push(display(r,c));
+  while(cells.length&&!cells[cells.length-1])cells.pop();
+  if(cells.length)lines.push(cells.join("\t"));
+ }
+ const text="Please analyse this spreadsheet ("+sheet().name+").\n\n"+lines.join("\n");
+ if(text.length>19000){status("Sheet is too large for one chat message. Export it as XLSX or reduce the data.");return}
+ const prompt=document.getElementById("prompt");
+ if(prompt.value&&!confirm("Replace the current chat draft?"))return;
+ prompt.value=text;$("sheetDialog").close();prompt.focus();
+};
+$("sheetExport").onclick=async()=>{
+ try{
+  const response=await fetch("/sheet/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(book)});
+  if(!response.ok)throw Error("Export failed.");
+  download(await response.blob(),"Seyon-Workbook.xlsx");
+ }catch(e){status(e.message)}
+};
+})();
+</script>
+
+<script>
+(function(){
+const el=id=>document.getElementById(id);
+let appearance={palette:"teal",wallpaper:"none",strength:25,photo:""};
+function key(){return "seyonAppearance:"+(typeof username==="string"?username:"local")}
+function persist(){
+ try{localStorage.setItem(key(),JSON.stringify(appearance));el("appearanceStatus").textContent="Appearance saved on this browser."}
+ catch(e){el("appearanceStatus").textContent="Browser storage is full. Try a smaller wallpaper."}
+}
+function apply(){
+ const root=document.documentElement;
+ root.dataset.palette=appearance.palette;
+ const strength=Number(appearance.strength)/100;
+ let image="";
+ if(appearance.wallpaper==="aurora")image="radial-gradient(ellipse at 75% 12%,#319c8c,transparent 48%),radial-gradient(ellipse at 10% 80%,#407385,transparent 50%)";
+ if(appearance.wallpaper==="rose")image="radial-gradient(ellipse at 70% 15%,#be8199,transparent 48%),radial-gradient(ellipse at 12% 80%,#805a83,transparent 50%)";
+ if(appearance.wallpaper==="photo"&&appearance.photo)image="url("+JSON.stringify(appearance.photo)+")";
+ const base=root.dataset.theme==="dark"?"14,27,32":"248,245,245";
+ const wallpaper=image&&strength>0?"linear-gradient(rgba("+base+","+(1-strength)+"),rgba("+base+","+(1-strength)+")),"+image:"none";
+ el("scroll").style.setProperty("--chat-wallpaper",wallpaper);
+ el("paletteChoice").value=appearance.palette;
+ el("wallpaperPreset").value=appearance.wallpaper;
+ el("wallpaperStrength").value=appearance.strength;
+}
+window.refreshSeyonWallpaper=apply;
+window.applySeyonAppearance=()=>{
+ try{appearance={palette:"teal",wallpaper:"none",strength:25,photo:"",...JSON.parse(localStorage.getItem(key())||"{}")}}
+ catch(e){appearance={palette:"teal",wallpaper:"none",strength:25,photo:""}}
+ apply();
+};
+el("paletteChoice").onchange=()=>{appearance.palette=el("paletteChoice").value;apply();persist()};
+el("wallpaperPreset").onchange=()=>{
+ const v=el("wallpaperPreset").value;
+ if(v==="photo"&&!appearance.photo){el("wallpaperFile").click();el("wallpaperPreset").value=appearance.wallpaper;return}
+ appearance.wallpaper=v;apply();persist();
+};
+el("wallpaperStrength").oninput=()=>{appearance.strength=Number(el("wallpaperStrength").value);apply()};
+el("wallpaperStrength").onchange=persist;
+el("wallpaperUpload").onclick=()=>el("wallpaperFile").click();
+el("wallpaperFile").onchange=async()=>{
+ const file=el("wallpaperFile").files[0];if(!file)return;
+ let url="";
+ try{
+  if(file.size>10*1024*1024)throw Error("Choose an image under 10 MB.");
+  url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+  const scale=Math.min(1,1600/Math.max(img.width,img.height)),canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+  canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+  const photo=canvas.toDataURL("image/jpeg",.75);
+  if(photo.length>1500000)throw Error("Wallpaper is too large. Choose a smaller image.");
+  appearance.photo=photo;appearance.wallpaper="photo";apply();persist();
+ }catch(e){el("appearanceStatus").textContent=e.message||"Could not read image."}
+ finally{if(url)URL.revokeObjectURL(url);el("wallpaperFile").value=""}
+};
+el("wallpaperReset").onclick=()=>{
+ appearance.wallpaper="none";appearance.photo="";appearance.strength=25;apply();persist();
+};
+el("focusMode").onclick=()=>{
+ const on=document.body.classList.toggle("focus-mode");
+ el("focusMode").setAttribute("aria-pressed",String(on));el("focusMode").textContent=on?"Exit focus":"Focus";
+};
+document.addEventListener("keydown",e=>{
+ if(!el("app").hidden&&e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="f"){e.preventDefault();el("focusMode").click()}
+ if(!el("app").hidden&&e.ctrlKey&&e.key.toLowerCase()==="k"){
+  e.preventDefault();document.body.classList.remove("focus-mode");el("focusMode").setAttribute("aria-pressed","false");el("focusMode").textContent="Focus";
+  document.body.classList.remove("sidebar-collapsed");
+  if(innerWidth<=760)toggleSide(true);el("search").focus();
+ }
+});
+})();
+</script>
+<dialog id="cameraDialog"><div class="dialog-card camera-card">
+<div class="row"><h2 style="flex:1;margin:0">Camera</h2><button id="cameraClose">Close</button></div>
+<video id="cameraVideo" autoplay playsinline muted></video>
+<p id="cameraStatus" class="muted" role="status">Opening camera...</p>
+<div class="row"><button id="cameraSnap" class="primary" disabled>Take photo</button>
+<button id="cameraFileBtn">Use camera / photo file</button></div>
+<input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
+</div></dialog>
+<script>
+(function(){
+const el=id=>document.getElementById(id);
+let stream=null,request=0;
+function stop(){
+ request++;
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ el("cameraVideo").srcObject=null;el("cameraSnap").disabled=true;
+}
+el("cameraBtn").onclick=async()=>{
+ if(typeof busy!=="undefined"&&busy)return;
+ el("cameraDialog").showModal();el("cameraStatus").textContent="Opening camera...";
+ const current=++request;
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Error();
+  const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+  if(current!==request||!el("cameraDialog").open){media.getTracks().forEach(t=>t.stop());return}
+  stream=media;el("cameraVideo").srcObject=media;await el("cameraVideo").play();
+  el("cameraSnap").disabled=false;el("cameraStatus").textContent="Position the photo, then take a picture.";
+ }catch(e){
+  if(current===request)el("cameraStatus").textContent="Camera unavailable or permission denied. You can choose a photo file.";
+ }
+};
+el("cameraClose").onclick=()=>el("cameraDialog").close();
+el("cameraDialog").addEventListener("close",stop);
+el("cameraSnap").onclick=()=>{
+ const video=el("cameraVideo");if(!video.videoWidth)return;
+ const canvas=document.createElement("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+ canvas.getContext("2d").drawImage(video,0,0);
+ canvas.toBlob(blob=>{
+  if(!blob)return;
+  const file=new File([blob],"Seyon-Camera.jpg",{type:"image/jpeg"});
+  el("cameraDialog").close();addFiles([file]);
+ },"image/jpeg",.9);
+};
+el("cameraFileBtn").onclick=()=>el("cameraFile").click();
+el("cameraFile").onchange=()=>{
+ const f=el("cameraFile").files[0];if(f){el("cameraDialog").close();addFiles([f])}
+ el("cameraFile").value="";
+};
+})();
+</script>
+<script>
+(function(){
+const el=id=>document.getElementById(id);
+let appearance={palette:"teal",wallpaper:"none",strength:25,photo:""};
+function key(){return "seyonAppearance:"+(typeof username==="string"?username:"local")}
+function persist(){
+ try{localStorage.setItem(key(),JSON.stringify(appearance));el("appearanceStatus").textContent="Appearance saved on this browser."}
+ catch(e){el("appearanceStatus").textContent="Browser storage is full. Try a smaller wallpaper."}
+}
+function apply(){
+ const root=document.documentElement;
+ root.dataset.palette=appearance.palette;
+ const strength=Number(appearance.strength)/100;
+ let image="";
+ if(appearance.wallpaper==="aurora")image="radial-gradient(ellipse at 75% 12%,#319c8c,transparent 48%),radial-gradient(ellipse at 10% 80%,#407385,transparent 50%)";
+ if(appearance.wallpaper==="rose")image="radial-gradient(ellipse at 70% 15%,#be8199,transparent 48%),radial-gradient(ellipse at 12% 80%,#805a83,transparent 50%)";
+ if(appearance.wallpaper==="photo"&&appearance.photo)image="url("+JSON.stringify(appearance.photo)+")";
+ const base=root.dataset.theme==="dark"?"14,27,32":"248,245,245";
+ const wallpaper=image&&strength>0?"linear-gradient(rgba("+base+","+(1-strength)+"),rgba("+base+","+(1-strength)+")),"+image:"none";
+ el("scroll").style.setProperty("--chat-wallpaper",wallpaper);
+ el("paletteChoice").value=appearance.palette;
+ el("wallpaperPreset").value=appearance.wallpaper;
+ el("wallpaperStrength").value=appearance.strength;
+}
+window.applySeyonAppearance=()=>{
+ try{appearance={palette:"teal",wallpaper:"none",strength:25,photo:"",...JSON.parse(localStorage.getItem(key())||"{}")}}
+ catch(e){appearance={palette:"teal",wallpaper:"none",strength:25,photo:""}}
+ apply();
+};
+el("paletteChoice").onchange=()=>{appearance.palette=el("paletteChoice").value;apply();persist()};
+el("wallpaperPreset").onchange=()=>{
+ const v=el("wallpaperPreset").value;
+ if(v==="photo"&&!appearance.photo){el("wallpaperFile").click();el("wallpaperPreset").value=appearance.wallpaper;return}
+ appearance.wallpaper=v;apply();persist();
+};
+el("wallpaperStrength").oninput=()=>{appearance.strength=Number(el("wallpaperStrength").value);apply()};
+el("wallpaperStrength").onchange=persist;
+el("wallpaperUpload").onclick=()=>el("wallpaperFile").click();
+el("wallpaperFile").onchange=async()=>{
+ const file=el("wallpaperFile").files[0];if(!file)return;
+ let url="";
+ try{
+  if(file.size>10*1024*1024)throw Error("Choose an image under 10 MB.");
+  url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+  const scale=Math.min(1,1600/Math.max(img.width,img.height)),canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+  canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+  const photo=canvas.toDataURL("image/jpeg",.75);
+  if(photo.length>1500000)throw Error("Wallpaper is too large. Choose a smaller image.");
+  appearance.photo=photo;appearance.wallpaper="photo";apply();persist();
+ }catch(e){el("appearanceStatus").textContent=e.message||"Could not read image."}
+ finally{if(url)URL.revokeObjectURL(url);el("wallpaperFile").value=""}
+};
+el("wallpaperReset").onclick=()=>{
+ appearance.wallpaper="none";appearance.photo="";appearance.strength=25;apply();persist();
+};
+el("focusMode").onclick=()=>{
+ const on=document.body.classList.toggle("focus-mode");
+ el("focusMode").setAttribute("aria-pressed",String(on));el("focusMode").textContent=on?"Exit focus":"Focus";
+};
+document.addEventListener("keydown",e=>{
+ if(!el("app").hidden&&e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="f"){e.preventDefault();el("focusMode").click()}
+ if(!el("app").hidden&&e.ctrlKey&&e.key.toLowerCase()==="k"){
+  e.preventDefault();document.body.classList.remove("focus-mode");el("focusMode").setAttribute("aria-pressed","false");el("focusMode").textContent="Focus";
+  document.body.classList.remove("sidebar-collapsed");
+  if(innerWidth<=760)toggleSide(true);el("search").focus();
+ }
+});
+})();
+</script>
+
 </body></html>
 
 """

@@ -284,6 +284,116 @@ def create_image():
         return jsonify(error="Could not generate image."), 502
 
 
+@app.post("/sheet/import")
+def import_sheet():
+    if not session.get("uid"):
+        return jsonify(error="Please log in."), 401
+    from openpyxl import load_workbook
+    from openpyxl.utils import get_column_letter
+    try:
+        encoded = request.get_json().get("data", "")
+        binary = base64.b64decode(encoded, validate=True)
+        if len(binary) > 5 * 1024 * 1024:
+            return jsonify(error="File must be under 5 MB."), 400
+        wb = load_workbook(io.BytesIO(binary), data_only=False)
+        sheets = []
+        try:
+            for ws in wb.worksheets[:10]:
+                rows, styles = [], {}
+                for row in ws.iter_rows(min_row=1, max_row=200, min_col=1, max_col=26):
+                    rows.append(["" if cell.value is None else str(cell.value) for cell in row])
+                    for cell in row:
+                        if not cell.has_style:
+                            continue
+                        style = {}
+                        if cell.font.bold:
+                            style["bold"] = True
+                        if cell.fill.patternType == "solid" and cell.fill.fgColor.type == "rgb":
+                            style["fill"] = "#" + str(cell.fill.fgColor.rgb)[-6:]
+                        if cell.font.color and cell.font.color.type == "rgb":
+                            style["color"] = "#" + str(cell.font.color.rgb)[-6:]
+                        if any(getattr(cell.border, side) and getattr(cell.border, side).style
+                               for side in ("left", "right", "top", "bottom")):
+                            style["border"] = True
+                        if style:
+                            styles[cell.coordinate] = style
+                while rows and not any(rows[-1]):
+                    rows.pop()
+                sheets.append({"name":ws.title, "rows":rows, "styles":styles})
+        finally:
+            wb.close()
+        return jsonify(sheets=sheets)
+    except Exception:
+        return jsonify(error="Could not read this XLSX workbook."), 400
+
+
+@app.post("/sheet/export")
+def export_sheet():
+    if not session.get("uid"):
+        return jsonify(error="Please log in."), 401
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Border, Side
+    from openpyxl.chart import BarChart, Reference
+    from openpyxl.utils import get_column_letter
+    try:
+        data = request.get_json()
+        sheets = data.get("sheets", [])
+        if not isinstance(sheets, list) or not 1 <= len(sheets) <= 10:
+            return jsonify(error="Invalid workbook."), 400
+        wb = Workbook()
+        wb.remove(wb.active)
+        for item in sheets:
+            title = "".join(" " if ch in "\\/?*[]:" else ch for ch in str(item.get("name", "Sheet")))[:31] or "Sheet"
+            ws = wb.create_sheet(title)
+            for ref, value in item.get("cells", {}).items():
+                match = re.fullmatch(r"([A-Z])([0-9]{1,3})", ref)
+                if not match:
+                    continue
+                col, row = ord(match[1]) - 64, int(match[2])
+                if not 1 <= row <= 200 or not 1 <= col <= 26:
+                    continue
+                value = str(value)[:4000]
+                if not value.startswith("="):
+                    try:
+                        value = float(value) if "." in value else int(value)
+                    except ValueError:
+                        pass
+                ws.cell(row=row, column=col, value=value)
+            for ref, style in item.get("styles", {}).items():
+                if not re.fullmatch(r"[A-Z][0-9]{1,3}", ref):
+                    continue
+                cell = ws[ref]
+                if cell.row > 200:
+                    continue
+                fill, color = style.get("fill", ""), style.get("color", "")
+                if re.fullmatch(r"#[0-9a-fA-F]{6}", fill):
+                    cell.fill = PatternFill("solid", fgColor=fill[1:])
+                if style.get("bold") or re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+                    cell.font = Font(bold=bool(style.get("bold")),
+                                     color=color[1:] if re.fullmatch(r"#[0-9a-fA-F]{6}", color) else "202020")
+                if style.get("border"):
+                    side = Side(style="thin", color="87949C")
+                    cell.border = Border(left=side, right=side, top=side, bottom=side)
+            for bounds in item.get("charts", [])[:10]:
+                if len(bounds) != 4 or not all(isinstance(v, int) for v in bounds):
+                    continue
+                r1, c1, r2, c2 = bounds
+                if not (0 <= r1 < r2 < 200 and 0 <= c1 < c2 < 26):
+                    continue
+                chart = BarChart()
+                chart.title = "Bar chart"
+                chart.add_data(Reference(ws, min_col=c2+1, min_row=r1+1, max_row=r2+1), titles_from_data=True)
+                chart.set_categories(Reference(ws, min_col=c1+1, min_row=r1+2, max_row=r2+1))
+                ws.add_chart(chart, "D2")
+        output = io.BytesIO()
+        wb.save(output)
+        output.seek(0)
+        return send_file(output, as_attachment=True, download_name="Seyon-Workbook.xlsx",
+                         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    except (ValueError, TypeError, KeyError):
+        return jsonify(error="Could not export workbook."), 400
+
+
 @app.post("/tools/ppt")
 def create_ppt():
     if not session.get("uid"):
