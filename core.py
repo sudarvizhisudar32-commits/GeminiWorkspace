@@ -503,31 +503,31 @@ body.focus-mode #messages,body.focus-mode .composer{max-width:880px}
 @media(max-width:760px){#creativeDialog .dialog-card{padding:16px}.studio-title h2{font-size:22px}}
 
 
-/* Seyon Motion Layer — visual-only polish; existing layout and behaviour stay intact */
-:root{--motion-fast:180ms;--motion-smooth:cubic-bezier(.2,.75,.25,1)}
-html{scroll-behavior:smooth}
-button,.thread,.suggestions button,.body,.auth-card,.dialog-card,.composer,.studio-field-label,.reference-drop,.filechip,.tool-tabs button{
- transition:background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,transform var(--motion-fast) var(--motion-smooth),filter var(--motion-fast) ease;
-}
-button:not(:disabled):hover{transform:translateY(-1px)}
-button.primary:not(:disabled):hover{box-shadow:0 7px 22px #7563e955;filter:brightness(1.08)}
-button:active:not(:disabled){transform:translateY(0) scale(.975)}
-.suggestions button:hover,.thread:hover,.reference-drop:hover{border-color:var(--accent);box-shadow:0 8px 24px #0002}
-.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 17%,transparent),0 12px 34px #0002}
-.auth-card,.dialog-card{animation:sey-pop .42s var(--motion-smooth) both}
-#welcome{animation:sey-rise .65s var(--motion-smooth) both}
-#welcome .mark,.brand .mark{animation:sey-glow 4s ease-in-out infinite}
-.message{animation:sey-rise .32s var(--motion-smooth) both}
-.suggestions button:nth-child(2){animation-delay:45ms}.suggestions button:nth-child(3){animation-delay:90ms}.suggestions button:nth-child(4){animation-delay:135ms}
-#notice{animation:sey-toast .25s var(--motion-smooth) both;box-shadow:0 12px 34px #0003}
-#creativeDialog[open] .dialog-card{animation:sey-pop .28s var(--motion-smooth) both}
-#assetList img,.filechip img{transition:transform .25s var(--motion-smooth),filter .25s ease}
-#assetList img:hover,.filechip:hover img{transform:scale(1.045);filter:saturate(1.08)}
-@keyframes sey-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes sey-pop{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes sey-toast{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes sey-glow{0%,100%{box-shadow:0 0 0 0 #a698ff22}50%{box-shadow:0 0 22px 3px #a698ff44}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Seyon AI motion layer — animation only; no layout, colours or app behaviour changed */
+@keyframes seyonEnter{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes seyonFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes seyonShimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes seyonMessage{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes seyonAmbient{0%,100%{opacity:.35;transform:translate3d(-2%,0,0) scale(1)}50%{opacity:.7;transform:translate3d(2%,1%,0) scale(1.08)}}
+@keyframes seyonFocus{0%,100%{box-shadow:0 12px 45px #0003,0 0 0 0 #a698ff00}50%{box-shadow:0 12px 45px #0003,0 0 0 5px #a698ff20}}
+/* A gentle moving ambient glow behind the existing interface */
+body{isolation:isolate;position:relative}
+body::before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:-12%;background:radial-gradient(ellipse at 22% 28%,#8875ff20,transparent 34%),radial-gradient(ellipse at 78% 72%,#38c9d51b,transparent 36%);animation:seyonAmbient 12s ease-in-out infinite}
+#auth,.auth-card,aside,header,#welcome{animation:seyonEnter .7s cubic-bezier(.2,.75,.25,1) both}
+.auth-card{animation-delay:.08s}aside{animation-delay:.04s}header{animation-delay:.1s}#welcome{animation-delay:.16s}
+.brand .mark,#welcome .mark,.auth-card>.mark{animation:seyonFloat 3.8s ease-in-out infinite}
+#welcome h1{background-size:200% auto;animation:seyonShimmer 7s linear infinite}
+.suggestions button{animation:seyonEnter .6s both}
+.suggestions button:nth-child(1){animation-delay:.12s}.suggestions button:nth-child(2){animation-delay:.2s}
+.suggestions button:nth-child(3){animation-delay:.28s}.suggestions button:nth-child(4){animation-delay:.36s}
+.message{animation:seyonMessage .38s cubic-bezier(.2,.75,.25,1) both}
+button:not(:disabled),.suggestions button,.tool-tabs button{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease}
+button:not(:disabled):hover,.suggestions button:hover,.tool-tabs button:hover{transform:translateY(-2px)}
+.primary:hover{box-shadow:0 9px 24px #7563e955}
+.composer:focus-within{animation:seyonFocus 2.4s ease-in-out infinite}
+#creativeDialog[open] .dialog-card{animation:seyonEnter .32s ease-out both}
+.asset-row{animation:seyonEnter .35s ease-out both}
+@media(prefers-reduced-motion:reduce){body::before,#auth,.auth-card,aside,header,#welcome,.brand .mark,#welcome .mark,.auth-card>.mark,#welcome h1,.suggestions button,.message,.composer:focus-within,#creativeDialog[open] .dialog-card,.asset-row{animation:none!important}button:not(:disabled),.suggestions button,.tool-tabs button{transition:none!important}}
 
 </style>
 </head>
