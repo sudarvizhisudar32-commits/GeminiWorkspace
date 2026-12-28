@@ -1,6 +1,6 @@
 HTML = r"""
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -216,6 +216,43 @@ header{margin:12px 14px 0;border:1px solid var(--line);border-radius:18px;backgr
 #assetList .asset-row img,#assetList .asset-row video{width:100%;height:115px;object-fit:cover;border-radius:10px}
 #referencePreview{max-width:140px;max-height:100px;border-radius:10px}
 @media(max-width:720px){aside{margin:0;border-radius:0}header{margin:6px 6px 0;padding:10px}#creativeDialog .dialog-card{padding:16px}}
+
+/* Light, focused workspace */
+html[data-theme=light]{--bg:#faf9f6;--panel:#f1efe9;--card:#fffefa;--line:#dedbd3;--text:#272824;--muted:#62645d;--accent:#6756ad;--hover:#e7e2f3;--grad:linear-gradient(135deg,#745ac2,#5848a4)}
+html[data-theme=light] body{background:radial-gradient(ellipse at 65% 12%,#e9e1f64d,transparent 48%),var(--bg)}
+#app{padding:0;gap:0}
+aside{margin:0;width:264px;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding:22px 14px;gap:12px;backdrop-filter:none;background:var(--panel)}
+.brand{font-size:20px;padding:0 6px 12px}
+.mark{width:36px;height:36px;border-radius:12px;box-shadow:none}
+#newChat{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:600;box-shadow:0 2px 4px #00000008}
+#search{background:transparent;border-color:transparent;padding:10px}
+.account{background:transparent;border:0;border-top:1px solid var(--line);padding:14px 6px 0;border-radius:0}
+header{width:100%;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;padding:12px 22px;min-height:64px}
+header .badge{display:none}
+#creativeTools{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:20px}
+#menu,#theme{border:0;background:transparent}
+#scroll{padding:18px 22px}
+#welcome{min-height:45vh;justify-content:center}
+#welcome .mark{width:46px;height:46px;font-size:25px;border-radius:15px}
+#welcome .mark::after,.eyebrow{display:none}
+#welcome h1{background:none;color:var(--text);-webkit-text-fill-color:currentColor;font-size:clamp(32px,4.5vw,50px);letter-spacing:-2px;margin:18px 0 4px}
+#welcome p{font-size:15px}
+.suggestions{width:min(650px,100%);gap:10px;margin-top:20px}
+.suggestions button{background:var(--card);box-shadow:none;border-radius:15px;padding:14px;gap:12px}
+.suggest-icon{background:var(--hover);border-radius:12px}
+.compose-area{padding:10px 22px 18px}
+.composer{max-width:820px;border:1px solid var(--line);border-radius:23px;background:var(--card);box-shadow:0 8px 28px #0000000d;backdrop-filter:none;padding:12px 14px}
+.actions{border:0;padding-top:2px}
+.actions .primary{border-radius:50px;box-shadow:none}
+.foot{font-size:11px}
+#creativeDialog .dialog-card{background:var(--panel)}
+#creativeDialog .tool-tabs button{border-radius:20px}
+#creativeDialog .tool-tabs button.selected{background:var(--grad)}
+#localImageResult img{width:100%;max-height:320px;object-fit:contain;border-radius:14px}
+#localImageResult a{display:inline-block;color:var(--accent);margin:8px 0}
+#localVideoResult video{width:100%;max-height:280px;border-radius:14px}
+#localVideoResult a{color:var(--accent);display:inline-block;margin:8px 0}
+@media(max-width:760px){aside{margin:0;inset:0 auto 0 0;border-radius:0}header{margin:0;padding:8px 10px}#scroll{padding:12px 10px}.compose-area{padding:8px 10px 12px}#welcome{min-height:38vh}.suggestions button{padding:9px;gap:7px}.suggest-icon{width:28px;height:28px;font-size:15px}.suggest-desc{display:none}}
 </style>
 </head>
 <body>
@@ -270,7 +307,8 @@ header{margin:12px 14px 0;border:1px solid var(--line);border-radius:18px;backgr
 <div id="imageOptions">
 <label class="muted">Image style
 <select id="imageMode">
-<option value="poster">Vector poster</option>
+<option value="local">Free illustration</option>
+<option value="poster">AI vector poster</option>
 <option value="photo" id="paidImageOption" hidden>AI image (paid API)</option>
 </select></label>
 </div>
@@ -279,6 +317,12 @@ header{margin:12px 14px 0;border:1px solid var(--line);border-radius:18px;backgr
 <input id="referenceFile" type="file" accept="image/png,image/jpeg,image/webp">
 <img id="referencePreview" alt="Reference preview" hidden>
 <button id="clearReference" type="button" hidden>Remove reference</button>
+</div>
+<div id="localImageResult"></div>
+<div id="localVideoOptions" hidden>
+<label class="muted">Video type
+<select id="videoMode"><option value="local">Free motion clip</option><option value="ai">AI video (paid API)</option></select></label>
+<div id="localVideoResult"></div>
 </div>
 <div id="slideOptions" hidden><label>Slides <input id="slideCount" type="number" min="3" max="12" value="6" style="width:75px"></label></div>
 <p class="muted" id="toolHint">Vector poster uses the text model quota.</p>
@@ -321,7 +365,7 @@ async function api(path,data){
  const obj=await r.json();if(!r.ok)throw Error(obj.error||"Request failed");return obj;
 }
 function theme(value){document.documentElement.dataset.theme=value;localStorage.setItem("workspaceTheme",value)}
-theme(localStorage.getItem("workspaceTheme")||"dark");
+theme(localStorage.getItem("workspaceTheme")||"light");
 $("theme").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 function toggleSide(open){
  $("side").classList.toggle("open",open);
@@ -519,16 +563,18 @@ $("passwordForm").onsubmit=async e=>{e.preventDefault();try{await api("/password
 let studioTool="image",tracks=[],trackIndex=-1;
 function selectTool(tool){
  studioTool=tool;
- $("imageMode").value="poster";
+ $("imageMode").value="local";
  document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("selected",b.dataset.tool===tool));
  $("generatePanel").hidden=tool==="audio"||tool==="spotify";$("audioPanel").hidden=tool!=="audio";
  $("spotifyPanel").hidden=tool!=="spotify";
  $("slideOptions").hidden=tool!=="ppt";$("assetList").hidden=tool==="audio"||tool==="spotify";
  $("imageOptions").hidden=tool!=="image";
  $("referenceOptions").hidden=tool!=="image"&&tool!=="video";
+ $("localVideoOptions").hidden=tool!=="video";
+ $("localImageResult").hidden=tool!=="image";
  $("toolPrompt").placeholder=tool==="ppt"?"Presentation topic and audience...":tool==="video"?"Describe the scene, motion, camera and sound...":"Describe the image, composition, colors and style...";
- $("runTool").textContent=tool==="ppt"?"Generate PowerPoint":tool==="video"?"Generate video":"Generate image";
- $("toolHint").textContent=tool==="ppt"?"Create a downloadable .pptx presentation.":tool==="video"?"Video generation requires paid API access.":"Choose AI image for detailed generation when enabled.";
+ $("runTool").textContent=tool==="ppt"?"Generate PowerPoint":tool==="video"?"Generate video":"Generate illustration";
+ $("toolHint").textContent=tool==="ppt"?"Create a downloadable .pptx presentation.":tool==="video"?"Free motion clips run on your device. Add a photo or create an abstract animation.":"Free illustrations support landscapes, cities, space and abstract designs.";
  $("studioStatus").textContent="";
 }
 function assetRow(asset,first=false){
@@ -548,12 +594,13 @@ async function refreshAssets(){
 }
 $("creativeTools").onclick=()=>{
  selectTool("image");$("creativeDialog").showModal();refreshAssets();
- api("/capabilities").then(c=>{$("paidImageOption").hidden=!c.paidImages;if(c.paidImages){$("imageMode").value="photo";$("imageMode").onchange()}}).catch(()=>{});
+ api("/capabilities").then(c=>{$("paidImageOption").hidden=!c.paidImages;}).catch(()=>{});
 };
 $("imageMode").onchange=()=>{
  const paid=$("imageMode").value==="photo";
- $("runTool").textContent=paid?"Generate AI image":"Generate poster";
- $("toolHint").textContent=paid?"This option may incur Gemini API charges.":"Vector poster uses the text model quota.";
+ const local=$("imageMode").value==="local";
+ $("runTool").textContent=paid?"Generate AI image":"Generate illustration";
+ $("toolHint").textContent=paid?"This option may incur Gemini API charges.":local?"Runs on your device. Reference photos apply to AI image mode.":"Vector poster uses the text model quota.";
 };
 $("closeStudio").onclick=()=>$("creativeDialog").close();
 document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));
@@ -564,6 +611,93 @@ function updateSpotifyLink(){
 }
 $("spotifyQuery").oninput=updateSpotifyLink;
 $("spotifyQuery").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();updateSpotifyLink();$("spotifyLink").click()}};
+let illustrationUrl="";
+function makeIllustration(prompt){
+ const c=document.createElement("canvas");c.width=1200;c.height=800;
+ const g=c.getContext("2d"),q=prompt.toLowerCase(),space=/space|planet|galaxy|star/.test(q),city=/city|building|urban|skyline/.test(q);
+ const sky=g.createLinearGradient(0,0,0,800);
+ const night=space||/night|dark|moon/.test(q),sunset=/sunset|sunrise|warm/.test(q);
+ sky.addColorStop(0,night?"#111a38":sunset?"#654482":"#4f91b7");
+ sky.addColorStop(1,night?"#6e66a4":sunset?"#ffbb82":"#d5e8e0");
+ g.fillStyle=sky;g.fillRect(0,0,1200,800);
+ function circle(x,y,r,color){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=color;g.fill()}
+ if(night){for(let i=0;i<125;i++)circle((i*137+47)%1200,(i*83+19)%480,1+i%3*.55,"#ffffffbb")}
+ circle(900,170,space?110:75,space?"#cf9ccd":night?"#e4e6ff":"#ffe3a2");
+ if(space){
+  g.strokeStyle="#eac5e7";g.lineWidth=12;g.beginPath();g.ellipse(900,170,160,35,-.3,0,Math.PI*2);g.stroke();
+  for(let i=0;i<5;i++)circle(110+i*150,560+i%2*100,25+i*9,["#8764a9","#4899ad"][i%2]);
+ }else if(city){
+  for(let i=0;i<23;i++){
+   const x=i*56,h=110+(i*79)%300;
+   g.fillStyle=i%2?"#253852":"#374c66";g.fillRect(x,640-h,51,h);
+   for(let y=650-h;y<615;y+=22)for(let k=0;k<3;k++){
+    g.fillStyle="#ffd88a";g.fillRect(x+8+k*13,y,5,8);
+   }
+  }
+  g.fillStyle="#273247";g.fillRect(0,640,1200,160);
+ }else{
+  const colors=night?["#615d91","#484a78","#313b60"]:["#83a9aa","#518c85","#286c60"];
+  colors.forEach((color,j)=>{
+   g.beginPath();g.moveTo(0,800);g.lineTo(0,450+j*85);
+   for(let x=0;x<=1200;x+=12)g.lineTo(x,450+j*85+Math.sin(x/(95+j*30)+j)*55+Math.cos(x/62+j)*18);
+   g.lineTo(1200,800);g.closePath();g.fillStyle=color;g.fill();
+  });
+  if(/tree|forest|nature|mountain/.test(q))for(let i=0;i<45;i++){
+   const x=(i*83)%1200,y=665+(i*37)%130,h=24+i%5*7;
+   g.fillStyle="#235448";g.beginPath();g.moveTo(x,y-h);g.lineTo(x-h*.38,y);g.lineTo(x+h*.38,y);g.fill();
+  }
+ }
+ if(illustrationUrl)URL.revokeObjectURL(illustrationUrl);
+ const result=$("localImageResult");result.replaceChildren();
+ const img=document.createElement("img");img.src=c.toDataURL("image/png");img.alt="Local illustration";
+ const link=document.createElement("a");link.href=img.src;link.download="Zivra-Illustration.png";link.textContent="Download PNG";
+ result.append(img,link);
+}
+let clipUrl="";
+async function makeMotionClip(caption,file){
+ const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+ const canvas=document.createElement("canvas");
+ if(!mime||!canvas.captureStream)throw Error("This browser cannot export clips. Try desktop Chrome or Edge.");
+ canvas.width=960;canvas.height=540;
+ const ctx=canvas.getContext("2d");let image=null,source="";
+ if(file){
+  source=URL.createObjectURL(file);image=new Image();image.src=source;
+  try{await image.decode()}catch(e){URL.revokeObjectURL(source);throw Error("Could not read reference image.")}
+ }
+ const stream=canvas.captureStream(24),rec=new MediaRecorder(stream,{mimeType:mime});
+ const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const done=new Promise((resolve,reject)=>{rec.onstop=resolve;rec.onerror=()=>reject(Error("Clip export failed."))});
+ const start=performance.now();
+ function draw(now){
+  const t=Math.min((now-start)/5000,1),w=canvas.width,h=canvas.height;
+  const grad=ctx.createLinearGradient(0,0,w,h);
+  grad.addColorStop(0,"#30265f");grad.addColorStop(.5,"#7864bd");grad.addColorStop(1,"#35a9af");
+  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+  if(image){
+   const scale=Math.max(w/image.width,h/image.height)*(1+.12*t);
+   const iw=image.width*scale,ih=image.height*scale;
+   ctx.drawImage(image,(w-iw)/2,(h-ih)/2,iw,ih);
+  }else{
+   for(let i=0;i<18;i++){
+    const x=(i*173+Math.sin(t*4+i)*90+w)%w,y=(i*91+t*130)%h;
+    ctx.beginPath();ctx.arc(x,y,14+(i%5)*13,0,Math.PI*2);
+    ctx.fillStyle="hsla("+(i*23+210)+",75%,75%,.42)";ctx.fill();
+   }
+  }
+  const title=caption.slice(0,100);
+  ctx.fillStyle="rgba(0,0,0,.48)";ctx.fillRect(0,h-76,w,76);
+  ctx.fillStyle="white";ctx.font="24px system-ui";ctx.fillText(title.length>65?title.slice(0,62)+"…":title,28,h-30,w-56);
+  if(t<1)requestAnimationFrame(draw);else if(rec.state==="recording")rec.stop();
+ }
+ draw(start);rec.start();requestAnimationFrame(draw);
+ try{await done}finally{stream.getTracks().forEach(t=>t.stop());if(source)URL.revokeObjectURL(source)}
+ if(clipUrl)URL.revokeObjectURL(clipUrl);
+ clipUrl=URL.createObjectURL(new Blob(chunks,{type:mime.split(";")[0]}));
+ const result=$("localVideoResult");result.replaceChildren();
+ const video=document.createElement("video");video.src=clipUrl;video.controls=true;
+ const link=document.createElement("a");link.href=clipUrl;link.download="Zivra-Motion."+(mime.includes("mp4")?"mp4":"webm");link.textContent="Download clip";
+ result.append(video,link);
+}
 let referenceUrl="";
 function clearReference(){
  $("referenceFile").value="";$("referencePreview").hidden=true;$("clearReference").hidden=true;
@@ -588,6 +722,13 @@ $("runTool").onclick=async()=>{
  $("runTool").disabled=true;$("studioStatus").textContent="Generating…";
  try{
   const ref=await readReference();
+  if(tool==="image"&&$("imageMode").value==="local"){
+   makeIllustration(prompt);$("studioStatus").textContent="Illustration ready to download.";return;
+  }
+  if(tool==="video"&&$("videoMode").value==="local"){
+   await makeMotionClip(prompt,$("referenceFile").files[0]);
+   $("studioStatus").textContent="Clip ready to download.";return;
+  }
   let a=await api("/tools/"+tool,{prompt,count:Number($("slideCount").value),mode:$("imageMode").value,reference:ref});
   if(tool==="video"){
    for(let i=0;i<150&&a.status==="pending";i++){
