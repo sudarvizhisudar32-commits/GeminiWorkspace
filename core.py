@@ -501,6 +501,34 @@ body.focus-mode #messages,body.focus-mode .composer{max-width:880px}
 #creativeDialog #runTool{padding:11px 18px;border-radius:13px}
 #assetList:not(:empty)::before{content:"Recent creations";grid-column:1/-1;color:var(--muted);font-size:13px;font-weight:650}
 @media(max-width:760px){#creativeDialog .dialog-card{padding:16px}.studio-title h2{font-size:22px}}
+
+
+/* Seyon Motion Layer — visual-only polish; existing layout and behaviour stay intact */
+:root{--motion-fast:180ms;--motion-smooth:cubic-bezier(.2,.75,.25,1)}
+html{scroll-behavior:smooth}
+button,.thread,.suggestions button,.body,.auth-card,.dialog-card,.composer,.studio-field-label,.reference-drop,.filechip,.tool-tabs button{
+ transition:background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,transform var(--motion-fast) var(--motion-smooth),filter var(--motion-fast) ease;
+}
+button:not(:disabled):hover{transform:translateY(-1px)}
+button.primary:not(:disabled):hover{box-shadow:0 7px 22px #7563e955;filter:brightness(1.08)}
+button:active:not(:disabled){transform:translateY(0) scale(.975)}
+.suggestions button:hover,.thread:hover,.reference-drop:hover{border-color:var(--accent);box-shadow:0 8px 24px #0002}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 17%,transparent),0 12px 34px #0002}
+.auth-card,.dialog-card{animation:sey-pop .42s var(--motion-smooth) both}
+#welcome{animation:sey-rise .65s var(--motion-smooth) both}
+#welcome .mark,.brand .mark{animation:sey-glow 4s ease-in-out infinite}
+.message{animation:sey-rise .32s var(--motion-smooth) both}
+.suggestions button:nth-child(2){animation-delay:45ms}.suggestions button:nth-child(3){animation-delay:90ms}.suggestions button:nth-child(4){animation-delay:135ms}
+#notice{animation:sey-toast .25s var(--motion-smooth) both;box-shadow:0 12px 34px #0003}
+#creativeDialog[open] .dialog-card{animation:sey-pop .28s var(--motion-smooth) both}
+#assetList img,.filechip img{transition:transform .25s var(--motion-smooth),filter .25s ease}
+#assetList img:hover,.filechip:hover img{transform:scale(1.045);filter:saturate(1.08)}
+@keyframes sey-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sey-pop{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sey-toast{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sey-glow{0%,100%{box-shadow:0 0 0 0 #a698ff22}50%{box-shadow:0 0 22px 3px #a698ff44}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body><svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="ico-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol><symbol id="ico-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 13 7-7a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l9-9m-6 12 8-8"/></symbol><symbol id="ico-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1m-6 7v3m-4 0h8"/></symbol><symbol id="ico-studio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol><symbol id="ico-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 5 8 0M8 9h.1M16 9h.1"/></symbol><symbol id="ico-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></symbol></svg>
@@ -973,7 +1001,7 @@ function selectTool(tool){
  $("localImageResult").hidden=tool!=="image";
  $("toolPrompt").placeholder=tool==="ppt"?"Presentation topic and audience...":tool==="video"?"Describe the scene, motion, camera and sound...":"Describe the image, composition, colors and style...";
  $("runTool").textContent=tool==="ppt"?"Generate PowerPoint":tool==="video"?"Generate video":"Generate illustration";
- $("toolHint").textContent=tool==="ppt"?"Create a downloadable .pptx presentation.":tool==="video"?"Free motion clips run on your device. Add a photo or create an abstract animation.":"Free illustrations support landscapes, cities, space and abstract designs.";
+ $("toolHint").textContent=tool==="ppt"?"Create a downloadable .pptx presentation.":tool==="video"?"Free motion clips run on your device. Add a photo or create an abstract animation.":"Free illustrations support landscapes, cities, space, stylized portraits, flowers, animals and abstract designs.";
  $("studioStatus").textContent="";
 }
 function assetRow(asset,first=false){
@@ -1013,7 +1041,7 @@ $("spotifyQuery").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();updateSpo
 let illustrationUrl="";
 function makeIllustration(prompt){
  const c=document.createElement("canvas");c.width=1200;c.height=800;
- const g=c.getContext("2d"),q=prompt.toLowerCase(),space=/space|planet|galaxy|star/.test(q),city=/city|building|urban|skyline/.test(q);
+ const g=c.getContext("2d"),q=prompt.toLowerCase(),space=/space|planet|galaxy|star/.test(q),city=/city|building|urban|skyline/.test(q),portrait=/portrait|person|girl|boy|woman|man|face|anime|character|avatar/.test(q),flower=/flower|floral|rose|tulip|garden/.test(q),animal=/cat|dog|puppy|kitten|animal|bird/.test(q);
  const sky=g.createLinearGradient(0,0,0,800);
  const night=space||/night|dark|moon/.test(q),sunset=/sunset|sunrise|warm/.test(q);
  sky.addColorStop(0,night?"#111a38":sunset?"#654482":"#4f91b7");
@@ -1034,6 +1062,26 @@ function makeIllustration(prompt){
    }
   }
   g.fillStyle="#273247";g.fillRect(0,640,1200,160);
+ }else if(portrait){
+  // Stylized, locally-rendered character illustration (not a photorealistic AI portrait).
+  const skin=/dark skin|brown skin|deep skin/.test(q)?"#8b573d":/fair|light skin/.test(q)?"#f2c9a8":"#d99f7e";
+  const hair=/blonde|blond/.test(q)?"#d8ae55":/brown hair/.test(q)?"#5a382b":"#292638";
+  const outfit=/blue dress|blue clothes/.test(q)?"#4778b8":/red dress|red clothes/.test(q)?"#b94e62":"#8b6aa8";
+  g.fillStyle=night?"#252844":"#d8e9ed";g.fillRect(0,0,1200,800);
+  for(let i=0;i<9;i++){g.fillStyle=i%2?"#ffffff22":"#ffffff38";g.beginPath();g.arc((i*173+80)%1200,(i*97+70)%500,35+i%3*18,0,Math.PI*2);g.fill()}
+  g.fillStyle=outfit;g.beginPath();g.moveTo(310,800);g.quadraticCurveTo(350,570,600,565);g.quadraticCurveTo(850,570,890,800);g.fill();
+  g.fillStyle=skin;g.beginPath();g.ellipse(600,365,172,215,0,0,Math.PI*2);g.fill();
+  g.fillStyle=hair;g.beginPath();g.moveTo(425,390);g.quadraticCurveTo(385,105,600,115);g.quadraticCurveTo(820,105,780,400);g.lineTo(730,300);g.quadraticCurveTo(610,230,470,315);g.closePath();g.fill();
+  g.fillStyle="#29232a";g.beginPath();g.ellipse(535,370,13,19,0,0,Math.PI*2);g.ellipse(665,370,13,19,0,0,Math.PI*2);g.fill();
+  g.strokeStyle="#8c5149";g.lineWidth=8;g.beginPath();g.arc(600,430,45,.2,Math.PI-.2);g.stroke();
+  if(/anime|manga/.test(q)){g.fillStyle="#ffffff";g.beginPath();g.ellipse(535,370,20,26,0,0,Math.PI*2);g.ellipse(665,370,20,26,0,0,Math.PI*2);g.fill();g.fillStyle="#4b7394";g.beginPath();g.arc(535,374,11,0,Math.PI*2);g.arc(665,374,11,0,Math.PI*2);g.fill()}
+ }else if(flower){
+  g.fillStyle="#dcebdc";g.fillRect(0,0,1200,800);
+  for(let i=0;i<13;i++){const x=70+i*91,y=300+(i%4)*105;g.strokeStyle="#397b57";g.lineWidth=10;g.beginPath();g.moveTo(x,800);g.quadraticCurveTo(x-30,560,x,y);g.stroke();for(let j=0;j<7;j++){const a=j*Math.PI*2/7;g.fillStyle=i%2?"#e8799c":"#f2b84b";g.beginPath();g.ellipse(x+Math.cos(a)*35,y+Math.sin(a)*35,25,42,a,0,Math.PI*2);g.fill()}circle(x,y,19,"#8e5a32")}
+ }else if(animal){
+  g.fillStyle="#e8dfcf";g.fillRect(0,0,1200,800);const fur=/black/.test(q)?"#34333b":/white/.test(q)?"#f8f5ec":"#c58b58";
+  g.fillStyle=fur;g.beginPath();g.ellipse(600,440,205,175,0,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(445,330);g.lineTo(465,180);g.lineTo(555,300);g.moveTo(645,300);g.lineTo(735,180);g.lineTo(755,330);g.fill();
+  g.fillStyle="#29252a";circle(535,420,15,"#29252a");circle(665,420,15,"#29252a");g.fillStyle="#d77c83";g.beginPath();g.moveTo(585,470);g.lineTo(615,470);g.lineTo(600,490);g.fill();
  }else{
   const colors=night?["#615d91","#484a78","#313b60"]:["#83a9aa","#518c85","#286c60"];
   colors.forEach((color,j)=>{
