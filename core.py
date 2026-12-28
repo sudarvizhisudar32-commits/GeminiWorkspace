@@ -549,6 +549,7 @@ body.focus-mode #messages,body.focus-mode .composer{max-width:880px}
 <div class="row"><div class="studio-title"><small>SEYON WORKSPACE</small><h2>Creative Studio</h2></div><button id="closeStudio">✕</button></div>
 <div class="tool-tabs">
 <button data-tool="image" class="selected"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg><span>Image</span></button>
+<button data-tool="edit"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-.8 4.8L8 20l11-11-4-4L4 16Z"/><path d="m13.5 6.5 4 4M3 4h7"/></svg><span>Edit photo</span></button>
 <button data-tool="video"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg><span>Video</span></button>
 <button id="openSpreadsheet"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 4v16"/></svg><span>Spreadsheet</span></button>
 <button data-tool="ppt"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8M7 9h7"/></svg><span>PowerPoint</span></button>
@@ -583,6 +584,37 @@ body.focus-mode #messages,body.focus-mode .composer{max-width:880px}
 <div id="slideOptions" hidden><label>Slides <input id="slideCount" type="number" min="3" max="12" value="6" style="width:75px"></label></div>
 <p class="muted" id="toolHint">Vector poster uses the text model quota.</p>
 <button id="runTool" class="primary">Generate poster</button>
+</div>
+<div id="editPanel" hidden>
+ <p class="muted">Edit a photo on this device. Your photo is not uploaded for these adjustments.</p>
+ <label class="reference-drop" for="editPhotoFile"><span class="reference-plus">+</span><span><strong>Choose a photo</strong><small>PNG, JPG or WebP · up to 10 MB</small></span></label>
+ <input id="editPhotoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+ <p id="editPhotoName" class="muted"></p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0">
+  <label>Brightness <input id="editBrightness" type="range" min="50" max="160" value="100"></label>
+  <label>Contrast <input id="editContrast" type="range" min="50" max="160" value="100"></label>
+  <label>Saturation <input id="editSaturation" type="range" min="0" max="200" value="100"></label>
+  <label>Photo blur <input id="editBlur" type="range" min="0" max="8" value="0" step="0.5"></label>
+ </div>
+ <p class="muted">AI background tools run in your browser. The first use may download a model and take a little time.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+  <button type="button" id="editRemoveBg">Remove background</button>
+  <button type="button" id="editBlurBg">Blur background</button>
+  <label>New background <input type="color" id="editBgColor" value="#d9d9e8" style="width:48px;height:36px;padding:2px;vertical-align:middle"></label>
+  <button type="button" id="editReplaceBg">Replace background</button>
+ </div>
+ <p id="editAiStatus" class="muted" aria-live="polite"></p>
+ <p class="muted">HD export saves at 2× dimensions.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+  <button type="button" id="editRotate">Rotate 90°</button>
+  <button type="button" id="editFlip">Flip</button>
+  <button type="button" id="editReset">Reset</button>
+ </div>
+ <div id="editPreviewWrap" hidden style="margin:12px 0;max-height:55vh;overflow:auto;text-align:center">
+  <canvas id="editCanvas" style="max-width:100%;height:auto;border-radius:12px"></canvas>
+ </div>
+ <button type="button" id="editDownload" class="primary" disabled>Download edited photo</button>
+
 </div>
 <div id="audioPanel" hidden>
 <p class="muted">Choose audio files from your device to play. Files stay on this device.</p>
@@ -931,9 +963,10 @@ function selectTool(tool){
  studioTool=tool;
  $("imageMode").value="local";
  document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("selected",b.dataset.tool===tool));
- $("generatePanel").hidden=tool==="audio"||tool==="spotify";$("audioPanel").hidden=tool!=="audio";
+ $("generatePanel").hidden=tool==="audio"||tool==="spotify"||tool==="edit";
+ $("editPanel").hidden=tool!=="edit";$("audioPanel").hidden=tool!=="audio";
  $("spotifyPanel").hidden=tool!=="spotify";
- $("slideOptions").hidden=tool!=="ppt";$("assetList").hidden=tool==="audio"||tool==="spotify";
+ $("slideOptions").hidden=tool!=="ppt";$("assetList").hidden=tool==="audio"||tool==="spotify"||tool==="edit";
  $("imageOptions").hidden=tool!=="image";
  $("referenceOptions").hidden=tool!=="image"&&tool!=="video";
  $("localVideoOptions").hidden=tool!=="video";
@@ -1107,6 +1140,87 @@ $("runTool").onclick=async()=>{
   assetRow(a,true);addNotice("Studio creation ready");$("studioStatus").textContent="Ready to download.";
  }catch(e){$("studioStatus").textContent=e.message}
  finally{$("runTool").disabled=false}
+};
+let editImage=null,editForeground=null,editBgMode="original",editRotation=0,editFlipped=false,editObjectUrl="",editCutoutUrl="";
+function renderEditPhoto(){
+ if(!editImage)return;
+ const canvas=$("editCanvas"),ctx=canvas.getContext("2d");
+ const swap=Math.abs(editRotation)%180===90;
+ canvas.width=swap?editImage.naturalHeight:editImage.naturalWidth;
+ canvas.height=swap?editImage.naturalWidth:editImage.naturalHeight;
+ const drawLayer=(img,filter="none")=>{ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(editRotation*Math.PI/180);ctx.scale(editFlipped?-1:1,1);ctx.filter=filter;ctx.drawImage(img,-editImage.naturalWidth/2,-editImage.naturalHeight/2);ctx.restore();};
+ const baseFilter=`brightness(${$("editBrightness").value}%) contrast(${$("editContrast").value}%) saturate(${$("editSaturation").value}%)`;
+ if(editForeground && editBgMode==="removed"){drawLayer(editForeground,baseFilter);}
+ else if(editForeground && editBgMode==="blur"){
+  drawLayer(editImage,`${baseFilter} blur(9px)`);drawLayer(editForeground,baseFilter);
+ }else if(editForeground && editBgMode==="color"){
+  ctx.fillStyle=$("editBgColor").value;ctx.fillRect(0,0,canvas.width,canvas.height);drawLayer(editForeground,baseFilter);
+ }else{drawLayer(editImage,`${baseFilter} blur(${$("editBlur").value}px)`);}
+ $("editPreviewWrap").hidden=false;$("editDownload").disabled=false;
+}
+$("editPhotoFile").onchange=()=>{
+ const file=$("editPhotoFile").files[0];if(!file)return;
+ if(file.size>10*1024*1024){notify("Choose a photo smaller than 10 MB.");$("editPhotoFile").value="";return;}
+ if(editObjectUrl)URL.revokeObjectURL(editObjectUrl);
+ editObjectUrl=URL.createObjectURL(file);editImage=new Image();
+ editImage.onload=()=>{editRotation=0;editFlipped=false;editForeground=null;editBgMode="original";if(editCutoutUrl)URL.revokeObjectURL(editCutoutUrl);editCutoutUrl="";["editBrightness","editContrast","editSaturation"].forEach(id=>$(id).value=100);$("editBlur").value=0;$("editPhotoName").textContent=file.name;$("editAiStatus").textContent="";renderEditPhoto();};
+ editImage.onerror=()=>notify("Could not open this photo.");editImage.src=editObjectUrl;
+};
+["editBrightness","editContrast","editSaturation","editBlur"].forEach(id=>$(id).oninput=renderEditPhoto);
+$("editRotate").onclick=()=>{if(editImage){editRotation=(editRotation+90)%360;renderEditPhoto();}};
+$("editFlip").onclick=()=>{if(editImage){editFlipped=!editFlipped;renderEditPhoto();}};
+$("editReset").onclick=()=>{if(editImage){editRotation=0;editFlipped=false;["editBrightness","editContrast","editSaturation"].forEach(id=>$(id).value=100);$("editBlur").value=0;renderEditPhoto();}};
+
+let backgroundRemovalModulePromise=null;
+async function createPhotoCutout(){
+ if(!editImage)throw new Error("Choose a photo first.");
+ const file=$("editPhotoFile").files[0];if(!file)throw new Error("Choose a photo first.");
+ const status=$("editAiStatus");
+ status.textContent="Loading the background-removal AI model. First use may download about 40 MB; keep this tab open.";
+ try{
+  if(!backgroundRemovalModulePromise){
+   backgroundRemovalModulePromise=import("https://esm.sh/@imgly/background-removal@1.5.5?bundle");
+  }
+  const mod=await backgroundRemovalModulePromise;
+  // The package's documented browser API is a default export; support named exports too.
+  const removeBackground=mod.default||mod.removeBackground;
+  if(typeof removeBackground!=="function")throw new Error("Background-removal module did not load correctly. Please refresh and try again.");
+  const blob=await removeBackground(file,{
+   model:"isnet_quint8",
+   device:"cpu",
+   output:{format:"image/png",type:"foreground"},
+   progress:(key,current,total)=>{
+    if(total>0)status.textContent="Loading AI model… "+Math.round(current/total*100)+"%";
+   }
+  });
+  if(!(blob instanceof Blob)||!blob.size)throw new Error("The AI model returned an empty image.");
+  if(editCutoutUrl)URL.revokeObjectURL(editCutoutUrl);
+  editCutoutUrl=URL.createObjectURL(blob);
+  const cut=new Image();
+  await new Promise((resolve,reject)=>{cut.onload=resolve;cut.onerror=()=>reject(new Error("Could not read the AI result image."));cut.src=editCutoutUrl;});
+  editForeground=cut;return cut;
+ }catch(err){
+  backgroundRemovalModulePromise=null;
+  const msg=String(err&&err.message||err);
+  if(/fetch|network|load|import/i.test(msg))throw new Error("Could not download the free AI model. Check your internet connection, then try again.");
+  throw err;
+ }
+}
+async function runBackgroundMode(mode){
+ const status=$("editAiStatus");const buttons=["editRemoveBg","editBlurBg","editReplaceBg"];
+ buttons.forEach(id=>$(id).disabled=true);
+ try{if(!editForeground)await createPhotoCutout();editBgMode=mode;renderEditPhoto();status.textContent=mode==="removed"?"Background removed. Download your PNG to keep transparency.":mode==="blur"?"Background blurred.":"Background replaced with the selected colour.";}
+ catch(e){status.textContent="Background editing failed: "+(e.message||"Please try again.");}
+ finally{buttons.forEach(id=>$(id).disabled=false);}
+}
+$("editRemoveBg").onclick=()=>runBackgroundMode("removed");
+$("editBlurBg").onclick=()=>runBackgroundMode("blur");
+$("editReplaceBg").onclick=()=>runBackgroundMode("color");
+$("editBgColor").oninput=()=>{if(editBgMode==="color")renderEditPhoto();};
+
+$("editDownload").onclick=()=>{
+ if(!editImage)return;
+ const source=$("editCanvas");const out=document.createElement("canvas");out.width=source.width*2;out.height=source.height*2;const ctx=out.getContext("2d");ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(source,0,0,out.width,out.height);out.toBlob(blob=>{if(!blob){notify("Could not export this photo.");return;}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Seyon-Edited-HD-2x.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");
 };
 $("addMusic").onclick=()=>$("musicFiles").click();
 function playTrack(index){
